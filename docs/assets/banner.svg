@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-label="NexusGraph AI banner">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07111f"/><stop offset=".55" stop-color="#0b2447"/><stop offset="1" stop-color="#123f67"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38bdf8"/><stop offset=".55" stop-color="#818cf8"/><stop offset="1" stop-color="#34d399"/>
+    </linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="1280" height="420" rx="28" fill="url(#bg)"/>
+  <g stroke="#38bdf8" stroke-opacity=".28" stroke-width="2">
+    <path d="M850 90 960 160 1070 85 1160 190 1030 285 900 250 850 90"/>
+    <path d="M960 160 1030 285M960 160 1160 190M900 250 1070 85"/>
+  </g>
+  <g fill="url(#accent)" filter="url(#glow)">
+    <circle cx="850" cy="90" r="13"/><circle cx="960" cy="160" r="19"/><circle cx="1070" cy="85" r="12"/>
+    <circle cx="1160" cy="190" r="15"/><circle cx="1030" cy="285" r="17"/><circle cx="900" cy="250" r="11"/>
+  </g>
+  <text x="72" y="128" fill="#7dd3fc" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="5">GRAPHRAG INTELLIGENCE LAB</text>
+  <text x="68" y="218" fill="#f8fafc" font-family="Inter, Arial, sans-serif" font-size="82" font-weight="800">NexusGraph AI</text>
+  <text x="72" y="278" fill="#cbd5e1" font-family="Inter, Arial, sans-serif" font-size="29">Entity linking · graph expansion · cited answers · retrieval traces</text>
+  <rect x="72" y="318" width="300" height="48" rx="24" fill="url(#accent)"/>
+  <text x="222" y="350" text-anchor="middle" fill="#07111f" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="800">LIVE INTERACTIVE DEMO</text>
+</svg>
