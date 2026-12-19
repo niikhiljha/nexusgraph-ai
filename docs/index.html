@@ -169,7 +169,15 @@ footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:
   #graph{height:430px}
   .graph-toolbar select{flex-basis:100%}
   .agent-steps,.metrics,.flow{grid-template-columns:1fr}
-  .table{display:block;overflow-x:auto}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}
+  .tab{padding:9px 6px;font-size:13px;line-height:1.2}
+  .table{display:block;border:0;background:transparent;overflow:visible}
+  .table thead{display:none}
+  .table tbody{display:grid;gap:12px}
+  .table tr{display:block;background:var(--card);border:1px solid var(--line);border-radius:17px;padding:8px 14px}
+  .table td{display:flex;justify-content:space-between;gap:18px;border-bottom:1px dashed var(--line);padding:11px 0}
+  .table td:last-child{border-bottom:0}
+  .table td:before{content:attr(data-label);color:var(--muted);font-size:11px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;flex:0 0 92px;padding-top:2px}
   .hero-actions .btn{flex:1}
 }
 </style>
@@ -623,7 +631,7 @@ function drawGraph(){
   var x,y,r;
   if(index===0){x=cx;y=cy;r=25;}
   else{
-   var ring=index<9?0.30:index<20?0.42:0.48;
+   var ring=index<9?0.25:index<20?0.35:0.40;
    var angle=(index-1)*2.399963+0.45;
    x=cx+Math.cos(angle)*width*ring*graphView.scale;
    y=cy+Math.sin(angle)*height*ring*0.88*graphView.scale;
@@ -742,7 +750,7 @@ function runEvaluation(showToast){
  $("barCitation").style.width=(lastEvaluation.citation*100)+"%";
  $("barLatency").style.width=Math.min(100,Math.max(8,100-lastEvaluation.latency))+"%";
  $("evalResults").innerHTML='<table class="table"><thead><tr><th>Golden question</th><th>Retrieved documents</th><th>Title recall</th><th>Entity recall</th><th>Latency</th></tr></thead><tbody>'+
-  rows.map(function(row){return '<tr><td>'+escapeHtml(row.question)+'</td><td>'+escapeHtml(row.found.join(", "))+'</td><td>'+Math.round(row.titleRecall*100)+'%</td><td>'+Math.round(row.entityRecall*100)+'%</td><td>'+row.latency+' ms</td></tr>';}).join("")+
+  rows.map(function(row){return '<tr><td data-label="Question">'+escapeHtml(row.question)+'</td><td data-label="Documents">'+escapeHtml(row.found.join(", "))+'</td><td data-label="Title recall">'+Math.round(row.titleRecall*100)+'%</td><td data-label="Entity recall">'+Math.round(row.entityRecall*100)+'%</td><td data-label="Latency">'+row.latency+' ms</td></tr>';}).join("")+
   '</tbody></table>';
  runQuery(false);
  if(showToast)toast("Evaluation complete");
