@@ -23,9 +23,11 @@
 
 **[Open NexusGraph AI →](https://nexusgraph-ai.vercel.app/)**
 
-The demo runs entirely in the browser with no API key. Ask a multi-hop question,
-click graph nodes, inspect the evidence, or paste your own document and watch it
-become part of the knowledge graph.
+NexusGraph Studio is a complete browser workspace with no API key required:
+ask cited questions, explore and zoom the graph, ingest or upload documents,
+run the four-agent verification workflow, evaluate retrieval quality, and
+export answers, corpora and evaluation results. It is fully responsive and
+saves your workspace documents in the browser.
 
 ## Why this project exists
 
@@ -43,9 +45,12 @@ NexusGraph makes every stage observable:
 
 ## Highlights
 
-- Interactive knowledge-graph visualisation with linked and expanded entities
+- Five-part product workspace: Ask, Graph Explorer, Documents, Agents and Evaluation
+- Interactive knowledge graph with node inspection, pan, zoom and label controls
 - Deterministic, dependency-light GraphRAG retrieval core
-- Browser ingestion: paste a document and query it immediately
+- Document ingestion, text/Markdown upload, deletion, persistence and JSON export
+- Animated Planner → Retriever → Verifier → Writer workflow with real outputs
+- Golden-question evaluation dashboard with recall, citation and latency metrics
 - Typed FastAPI service with OpenAPI documentation
 - Health, graph, document, ingestion, query, and reset endpoints
 - Extractive answers with citations instead of unsupported generation

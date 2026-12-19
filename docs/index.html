@@ -1,439 +1,887 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="NexusGraph AI — an inspectable GraphRAG lab with entity linking, graph expansion, cited answers and retrieval traces." />
-  <title>NexusGraph AI · GraphRAG Intelligence Lab</title>
-  <style>
-    :root{
-      --bg:#050b16;--panel:rgba(13,27,48,.82);--panel2:rgba(17,36,62,.92);
-      --line:rgba(125,211,252,.18);--text:#f1f5f9;--muted:#a8bdd3;
-      --blue:#38bdf8;--indigo:#818cf8;--green:#34d399;--amber:#fbbf24;
-      --shadow:0 24px 70px rgba(0,0,0,.38);--radius:22px;
-    }
-    *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body{
-      margin:0;color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-      background:
-        radial-gradient(900px 520px at 12% -8%,rgba(56,189,248,.22),transparent 60%),
-        radial-gradient(820px 520px at 92% 4%,rgba(129,140,248,.20),transparent 58%),
-        radial-gradient(700px 500px at 50% 110%,rgba(52,211,153,.12),transparent 60%),
-        var(--bg);
-      min-height:100vh;
-    }
-    a{color:inherit}
-    .shell{width:min(1240px,calc(100% - 32px));margin:0 auto}
-    nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
-    .brand{display:flex;gap:12px;align-items:center;font-weight:850;letter-spacing:-.02em}
-    .mark{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),var(--indigo),var(--green));color:#04111f;font-size:22px;box-shadow:0 10px 32px rgba(56,189,248,.35)}
-    .brand small{display:block;color:var(--muted);font-weight:650;letter-spacing:.14em;text-transform:uppercase;font-size:10px;margin-top:2px}
-    .navlinks{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
-    .pill{border:1px solid var(--line);background:rgba(15,35,61,.72);padding:9px 13px;border-radius:999px;text-decoration:none;color:#dbeafe;font-size:14px;font-weight:700}
-    .pill:hover{border-color:rgba(125,211,252,.55)}
-    .hero{padding:42px 0 24px;display:grid;grid-template-columns:1.25fr .75fr;gap:28px;align-items:end}
-    .eyebrow{color:#7dd3fc;font-weight:850;letter-spacing:.18em;text-transform:uppercase;font-size:12px}
-    h1{font-size:clamp(48px,7vw,88px);line-height:.92;letter-spacing:-.065em;margin:14px 0 18px}
-    .gradient{background:linear-gradient(92deg,#e0f2fe,#38bdf8 38%,#a5b4fc 68%,#6ee7b7);-webkit-background-clip:text;background-clip:text;color:transparent}
-    .lead{color:var(--muted);font-size:clamp(17px,2vw,21px);line-height:1.65;max-width:760px;margin:0}
-    .hero-card{background:linear-gradient(145deg,rgba(14,35,62,.94),rgba(8,20,38,.88));border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
-    .hero-card h2{margin:0 0 8px;font-size:18px}
-    .hero-card p{color:var(--muted);line-height:1.6;margin:0}
-    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}
-    .stat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;backdrop-filter:blur(14px)}
-    .stat b{font-size:30px;letter-spacing:-.04em}
-    .stat span{display:block;color:var(--muted);font-size:13px;margin-top:3px}
-    .grid{display:grid;grid-template-columns:1.08fr .92fr;gap:18px;align-items:stretch}
-    .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);backdrop-filter:blur(16px);overflow:hidden}
-    .card-head{padding:20px 22px 0;display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
-    .card h2{margin:0;font-size:22px;letter-spacing:-.03em}
-    .card-head p{color:var(--muted);line-height:1.55;margin:7px 0 0}
-    .live{color:#052e22;background:var(--green);font-size:11px;font-weight:900;letter-spacing:.12em;padding:7px 9px;border-radius:999px;white-space:nowrap}
-    #graph{width:100%;height:520px;display:block;cursor:pointer}
-    .legend{display:flex;gap:16px;flex-wrap:wrap;padding:0 22px 20px;color:var(--muted);font-size:13px}
-    .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
-    .ask{padding:22px}
-    label{font-size:13px;font-weight:800;color:#dbeafe;letter-spacing:.02em}
-    textarea,input{width:100%;margin-top:8px;border:1px solid rgba(125,211,252,.24);background:rgba(3,12,24,.72);color:var(--text);border-radius:15px;padding:14px 15px;font:inherit;outline:none}
-    textarea{min-height:104px;resize:vertical;line-height:1.55}
-    textarea:focus,input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(56,189,248,.13)}
-    .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
-    .chip{border:1px solid var(--line);background:rgba(30,58,95,.58);color:#dbeafe;border-radius:999px;padding:8px 11px;cursor:pointer;font-weight:700;font-size:13px}
-    .chip:hover{border-color:var(--blue)}
-    .actions{display:flex;gap:10px;flex-wrap:wrap}
-    button.primary{border:0;border-radius:14px;padding:14px 18px;font:inherit;font-weight:900;cursor:pointer;color:#04111f;background:linear-gradient(92deg,var(--blue),var(--indigo),var(--green));box-shadow:0 14px 34px rgba(56,189,248,.25)}
-    button.secondary{border:1px solid var(--line);border-radius:14px;padding:14px 16px;font:inherit;font-weight:850;cursor:pointer;color:var(--text);background:rgba(15,35,61,.8)}
-    .answer{margin-top:20px;border:1px solid rgba(52,211,153,.28);background:linear-gradient(145deg,rgba(6,45,38,.58),rgba(8,25,45,.72));border-radius:18px;padding:18px}
-    .answer h3{margin:0 0 10px;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#6ee7b7}
-    .answer p{line-height:1.75;margin:0;color:#ecfdf5}
-    .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-    .tag{font-size:12px;font-weight:800;border-radius:999px;padding:6px 9px;background:rgba(56,189,248,.13);border:1px solid rgba(56,189,248,.24);color:#bae6fd}
-    .lower{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
-    .list{padding:8px 22px 22px;display:grid;gap:12px}
-    .evidence,.trace-step{border:1px solid var(--line);background:rgba(5,17,32,.58);border-radius:16px;padding:15px}
-    .evidence-top{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px}
-    .evidence b{font-size:14px}.score{color:var(--green);font-weight:900;font-size:13px}
-    .evidence p,.trace-step p{color:var(--muted);line-height:1.62;margin:0;font-size:14px}
-    .trace-step{display:grid;grid-template-columns:34px 1fr;gap:12px}
-    .num{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(56,189,248,.25),rgba(129,140,248,.25));color:#bae6fd;font-weight:900}
-    .trace-step b{display:block;margin-bottom:4px}
-    .ingest{margin-top:18px}
-    .ingest-grid{display:grid;grid-template-columns:.72fr 1.28fr;gap:14px;padding:22px}
-    .ingest textarea{min-height:128px}
-    .architecture{margin:18px 0 42px;padding:24px}
-    .flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:18px}
-    .flow div{border:1px solid var(--line);border-radius:16px;padding:16px;background:rgba(5,17,32,.58);text-align:center;font-weight:850}
-    .flow span{display:block;color:var(--muted);font-weight:600;font-size:13px;line-height:1.45;margin-top:6px}
-    footer{padding:26px 0 42px;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-    @media(max-width:900px){
-      .hero,.grid,.lower,.ingest-grid{grid-template-columns:1fr}
-      .stats{grid-template-columns:repeat(2,1fr)}
-      .flow{grid-template-columns:1fr}
-      #graph{height:430px}
-      nav{align-items:flex-start}
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="NexusGraph Studio — a working GraphRAG workspace with cited answers, an interactive knowledge graph, document ingestion, agent traces and retrieval evaluation.">
+<title>NexusGraph Studio · GraphRAG Workspace</title>
+<style>
+:root{
+  --ink:#17211c;--muted:#66736b;--paper:#f6f1e7;--paper2:#fffaf0;--card:#fffdf8;
+  --line:#ded5c4;--green:#087f5b;--green2:#0ca678;--mint:#dff5ec;--coral:#e4572e;
+  --amber:#f2b705;--blue:#2563eb;--violet:#6d5df6;--shadow:0 18px 50px rgba(49,42,28,.12);
+  --radius:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:
+  radial-gradient(760px 420px at 8% -8%,rgba(12,166,120,.20),transparent 62%),
+  radial-gradient(680px 420px at 96% 0,rgba(242,183,5,.22),transparent 58%),
+  linear-gradient(180deg,#fbf6ea,var(--paper));font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.55;cursor:wait;transform:none}
+a{color:inherit}
+.shell{width:min(1280px,calc(100% - 28px));margin:0 auto;padding-bottom:44px}
+.topbar{position:sticky;top:0;z-index:30;margin:0 -14px;padding:12px 14px;background:rgba(246,241,231,.88);backdrop-filter:blur(16px);border-bottom:1px solid rgba(222,213,196,.75)}
+.topbar-inner{width:min(1252px,100%);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.mark{width:44px;height:44px;flex:0 0 44px;border-radius:14px;display:grid;place-items:center;background:var(--ink);color:#fff;font-weight:950;box-shadow:0 10px 24px rgba(23,33,28,.22)}
+.mark svg{width:27px;height:27px}
+.brand strong{display:block;font-size:18px;letter-spacing:-.03em;white-space:nowrap}
+.brand small{display:block;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin-top:2px}
+.top-actions{display:flex;gap:8px;align-items:center}
+.btn{min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:13px;padding:10px 14px;font-weight:850;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.18s ease}
+.btn:hover{border-color:#b9ab8f;box-shadow:0 8px 22px rgba(49,42,28,.10)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.green{background:var(--green);border-color:var(--green);color:#fff}
+.btn.coral{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn.small{min-height:38px;padding:7px 11px;border-radius:11px;font-size:13px}
+.btn.danger{color:#b42318}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:end;padding:42px 0 24px}
+.eyebrow{color:var(--green);font-size:12px;font-weight:950;letter-spacing:.18em;text-transform:uppercase}
+h1{font-size:clamp(44px,7vw,82px);line-height:.94;letter-spacing:-.065em;margin:13px 0 17px}
+h1 em{font-style:normal;color:var(--green)}
+.lead{color:#4d5a52;font-size:clamp(17px,2vw,21px);line-height:1.62;margin:0;max-width:760px}
+.hero-panel{background:var(--ink);color:#fff;border-radius:26px;padding:23px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero-panel:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-80px;top:-100px;background:rgba(12,166,120,.35)}
+.hero-panel h2{margin:0 0 9px;font-size:21px;position:relative;z-index:1}
+.hero-panel p{color:#cbd8cf;line-height:1.62;margin:0;position:relative;z-index:1}
+.hero-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px;position:relative;z-index:1}
+.hero-actions .btn{background:#fff;border-color:#fff}
+.hero-actions .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:4px 0 18px}
+.stat{background:rgba(255,253,248,.88);border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:0 8px 24px rgba(49,42,28,.06)}
+.stat b{display:block;font-size:30px;letter-spacing:-.045em}
+.stat span{color:var(--muted);font-size:13px;font-weight:700}
+.workspace{background:rgba(255,253,248,.72);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);overflow:hidden}
+.tabs{display:flex;gap:8px;padding:14px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;background:rgba(255,250,240,.9)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;min-height:46px;border:1px solid transparent;background:transparent;border-radius:14px;padding:10px 15px;font-weight:900;color:#536159}
+.tab[aria-selected="true"]{background:var(--ink);color:#fff;box-shadow:0 10px 24px rgba(23,33,28,.18)}
+.panel{display:none;padding:22px}
+.panel.active{display:block}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}
+.panel-head h2{margin:0;font-size:28px;letter-spacing:-.04em}
+.panel-head p{margin:7px 0 0;color:var(--muted);line-height:1.58;max-width:760px}
+.badge{display:inline-flex;align-items:center;gap:7px;background:var(--mint);color:#05603f;border:1px solid #b9e7d4;border-radius:999px;padding:7px 10px;font-size:12px;font-weight:950;white-space:nowrap}
+.badge:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green2);box-shadow:0 0 0 4px rgba(12,166,120,.14)}
+.ask-grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.card h3{margin:0 0 8px;font-size:19px;letter-spacing:-.025em}
+.card .sub{color:var(--muted);line-height:1.58;margin:0 0 16px}
+label{display:block;font-size:13px;font-weight:900;margin:0 0 8px}
+textarea,input,select{width:100%;border:1px solid #cfc3ab;background:#fffef9;color:var(--ink);border-radius:15px;padding:14px;outline:none}
+textarea{min-height:118px;resize:vertical;line-height:1.58}
+textarea:focus,input:focus,select:focus{border-color:var(--green2);box-shadow:0 0 0 4px rgba(12,166,120,.13)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{min-height:40px;border:1px solid var(--line);background:#fbf6ea;border-radius:999px;padding:8px 12px;font-weight:800;color:#405047}
+.chip:hover,.chip.active{border-color:var(--green);background:var(--mint);color:#05603f}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.answer-box{background:linear-gradient(145deg,#ecfdf5,#fffaf0);border:1px solid #b9e7d4;border-radius:20px;padding:20px;min-height:190px}
+.answer-box h3{color:#05603f;text-transform:uppercase;letter-spacing:.11em;font-size:13px}
+#answer{font-size:18px;line-height:1.72;margin:0}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.tag{background:#fff;border:1px solid #cfe3d8;color:#315548;border-radius:999px;padding:6px 9px;font-size:12px;font-weight:850}
+.lower-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.list{display:grid;gap:12px}
+.evidence,.trace-step,.doc-item,.metric-row{border:1px solid var(--line);background:#fffef9;border-radius:17px;padding:16px}
+.evidence-top,.doc-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.evidence p,.trace-step p,.doc-item p{color:var(--muted);line-height:1.62;margin:8px 0 0;font-size:14px}
+.score{color:var(--green);font-weight:950;white-space:nowrap}
+.trace-step{display:grid;grid-template-columns:36px 1fr;gap:12px}
+.num{width:36px;height:36px;border-radius:12px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:950}
+.graph-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,.75fr);gap:18px;align-items:start}
+.graph-card{padding:0;overflow:hidden}
+.graph-toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;padding:16px;border-bottom:1px solid var(--line);background:#fffaf0}
+.graph-toolbar select{width:auto;min-width:190px;flex:1}
+#graph{width:100%;height:560px;display:block;background:
+  radial-gradient(circle at 50% 45%,rgba(12,166,120,.10),transparent 46%),
+  linear-gradient(rgba(23,33,28,.045) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(23,33,28,.045) 1px,transparent 1px);background-size:auto,34px 34px,34px 34px;touch-action:none;cursor:grab}
+#graph.dragging{cursor:grabbing}
+.legend{display:flex;gap:15px;flex-wrap:wrap;padding:14px 18px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.node-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.node-btn{min-height:38px;border:1px solid var(--line);background:#fbf6ea;border-radius:999px;padding:7px 11px;font-weight:800}
+.node-btn.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.inspector h3{font-size:25px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.kv span{color:var(--muted)} .kv b{text-align:right}
+.doc-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:18px;align-items:start}
+.file-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+input[type=file]{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.status{min-height:24px;color:var(--green);font-weight:800;line-height:1.5;margin:14px 0 0}
+.status.error{color:#b42318}
+.doc-item{margin-bottom:12px}
+.doc-item p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.agent-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.agent-step{border:1px solid var(--line);background:#fffef9;border-radius:18px;padding:17px;min-height:150px;transition:.25s ease}
+.agent-step.running{border-color:var(--amber);background:#fff8db;transform:translateY(-3px)}
+.agent-step.done{border-color:#9adfc4;background:#ecfdf5}
+.agent-step .agent-icon{width:38px;height:38px;border-radius:12px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:950;margin-bottom:12px}
+.agent-step p{color:var(--muted);line-height:1.55;font-size:14px;margin:7px 0 0}
+.output{background:#17211c;color:#e7f4ec;border-radius:20px;padding:20px;line-height:1.7;white-space:pre-wrap;min-height:170px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.metric{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.metric b{display:block;font-size:31px;letter-spacing:-.04em}
+.metric span{color:var(--muted);font-weight:750;font-size:13px}
+.bar{height:9px;background:#eee5d3;border-radius:99px;overflow:hidden;margin-top:13px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--amber));border-radius:99px;transition:width .6s ease}
+.table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.table th,.table td{padding:13px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.table th{background:#fffaf0;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.table tr:last-child td{border-bottom:0}
+.architecture{margin-top:18px;background:var(--ink);color:#fff;border-radius:28px;padding:26px;box-shadow:var(--shadow)}
+.architecture h2{margin:0 0 8px;font-size:28px;letter-spacing:-.04em}
+.architecture p{color:#cbd8cf;line-height:1.65;max-width:820px}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:20px}
+.flow div{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);border-radius:17px;padding:16px;font-weight:900}
+.flow span{display:block;color:#b9c9bf;font-weight:600;font-size:13px;line-height:1.5;margin-top:6px}
+footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--muted);padding:24px 2px 0}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,90px);z-index:60;background:var(--ink);color:#fff;border-radius:15px;padding:13px 16px;font-weight:850;box-shadow:0 18px 45px rgba(0,0,0,.28);transition:.28s ease;max-width:calc(100% - 28px);text-align:center}
+.toast.show{transform:translate(-50%,0)}
+@media(max-width:980px){
+  .hero,.ask-grid,.graph-layout,.doc-grid{grid-template-columns:1fr}
+  .agent-steps,.metrics{grid-template-columns:repeat(2,1fr)}
+  .flow{grid-template-columns:repeat(2,1fr)}
+  #graph{height:500px}
+}
+@media(max-width:640px){
+  .shell{width:calc(100% - 20px)}
+  .topbar{margin:0 -10px;padding:10px}
+  .brand small{display:none}
+  .brand strong{font-size:16px}
+  .top-actions .btn{padding:9px 10px;font-size:13px}
+  .top-actions .hide-mobile{display:none}
+  .hero{padding:30px 0 20px;gap:18px}
+  h1{font-size:48px}
+  .stats{grid-template-columns:repeat(2,1fr);gap:9px}
+  .stat{padding:14px}.stat b{font-size:25px}
+  .panel{padding:16px}
+  .panel-head{display:block}
+  .panel-head .badge{margin-top:12px}
+  .panel-head h2{font-size:25px}
+  .lower-grid{grid-template-columns:1fr}
+  .card{padding:17px}
+  .actions .btn{flex:1 1 145px}
+  #graph{height:430px}
+  .graph-toolbar select{flex-basis:100%}
+  .agent-steps,.metrics,.flow{grid-template-columns:1fr}
+  .table{display:block;overflow-x:auto}
+  .hero-actions .btn{flex:1}
+}
+</style>
 </head>
 <body>
-  <div class="shell">
-    <nav>
-      <div class="brand"><div class="mark">◈</div><div>NexusGraph AI<small>GraphRAG Intelligence Lab</small></div></div>
-      <div class="navlinks">
-        <a class="pill" href="#lab">Live lab</a>
-        <a class="pill" href="#architecture">Architecture</a>
-        <a class="pill" href="https://github.com/niikhiljha/nexusgraph-ai">GitHub repository</a>
+<div class="shell">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="6" cy="6" r="3" fill="currentColor"/><circle cx="18" cy="7" r="2.4" fill="#f2b705"/><circle cx="12" cy="18" r="3" fill="#0ca678"/><path d="M8.5 7.2 15.7 7M7.4 8.7l3.2 6.5M16.7 9.2l-3.2 6" stroke="currentColor" stroke-width="1.7"/></svg></div>
+        <div><strong>NexusGraph Studio</strong><small>GraphRAG workspace</small></div>
       </div>
+      <div class="top-actions">
+        <button class="btn small" id="topResetBtn" type="button">Reset</button>
+        <a class="btn small primary hide-mobile" href="https://github.com/niikhiljha/nexusgraph-ai" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <div class="eyebrow">A working knowledge-graph product</div>
+      <h1>Ask. Inspect.<br><em>Prove the answer.</em></h1>
+      <p class="lead">Add documents, watch entities connect, ask multi-hop questions, run a four-agent verification workflow, and evaluate retrieval quality — every control in this workspace actually works in your browser.</p>
+    </div>
+    <aside class="hero-panel">
+      <h2>Start in 10 seconds</h2>
+      <p>The sample corpus is already indexed. Run the prepared question, tap a graph node, or ingest your own notes and query them immediately.</p>
+      <div class="hero-actions">
+        <button class="btn" id="heroAskBtn" type="button">Run sample query</button>
+        <button class="btn ghost" id="heroDocsBtn" type="button">Add a document</button>
+      </div>
+    </aside>
+  </section>
+
+  <section class="stats" aria-label="Workspace statistics">
+    <div class="stat"><b id="statDocs">0</b><span>documents indexed</span></div>
+    <div class="stat"><b id="statEntities">0</b><span>graph entities</span></div>
+    <div class="stat"><b id="statEdges">0</b><span>relationships</span></div>
+    <div class="stat"><b id="statLatency">—</b><span>last query latency</span></div>
+  </section>
+
+  <main class="workspace" id="workspace">
+    <nav class="tabs" role="tablist" aria-label="NexusGraph workspace">
+      <button class="tab" type="button" role="tab" aria-selected="true" data-tab="ask">Ask</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-tab="graph">Graph explorer</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-tab="documents">Documents</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-tab="agents">Agent workflow</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-tab="evaluate">Evaluation</button>
     </nav>
 
-    <section class="hero">
-      <div>
-        <div class="eyebrow">Inspectable retrieval · No black box</div>
-        <h1>Ask the graph.<br><span class="gradient">See the evidence.</span></h1>
-        <p class="lead">NexusGraph links questions to entities, expands through a knowledge graph, reranks hybrid evidence, and composes answers only from cited passages. Every retrieval decision is visible.</p>
+    <section class="panel active" id="panel-ask">
+      <div class="panel-head">
+        <div><h2>Ask the graph</h2><p>Entity linking, graph expansion and hybrid reranking produce an answer made only from cited evidence.</p></div>
+        <span class="badge">Engine ready</span>
       </div>
-      <aside class="hero-card">
-        <h2>Built for production thinking</h2>
-        <p>FastAPI backend, deterministic retrieval core, Docker deployment, automated tests, CI, and this zero-secret browser demo — all in one repository.</p>
-      </aside>
-    </section>
-
-    <section class="stats" aria-label="Knowledge graph statistics">
-      <div class="stat"><b id="statDocs">8</b><span>documents</span></div>
-      <div class="stat"><b id="statEntities">0</b><span>entities</span></div>
-      <div class="stat"><b id="statEdges">0</b><span>relationships</span></div>
-      <div class="stat"><b id="statLatency">—</b><span>last query latency</span></div>
-    </section>
-
-    <main class="grid" id="lab">
-      <section class="card">
-        <div class="card-head">
-          <div><h2>Knowledge graph</h2><p>Click any node to explore it. Highlighted nodes show the path used by your latest question.</p></div>
-          <span class="live">● LIVE</span>
+      <div class="ask-grid">
+        <div class="card">
+          <h3>Question</h3>
+          <p class="sub">Choose a prepared question or write your own. Press Ctrl/⌘ + Enter to run.</p>
+          <label for="question">What do you want to know?</label>
+          <textarea id="question">How does GraphRAG use a Knowledge Graph and hybrid search to answer multi-hop questions?</textarea>
+          <div class="chips" id="questionChips">
+            <button class="chip active" type="button" data-q="How does GraphRAG use a Knowledge Graph and hybrid search to answer multi-hop questions?">GraphRAG retrieval</button>
+            <button class="chip" type="button" data-q="How can LangGraph and MCP build traceable multi-agent workflows?">Agents + MCP</button>
+            <button class="chip" type="button" data-q="How should a FastAPI AI service be deployed and monitored on AWS?">Production deployment</button>
+            <button class="chip" type="button" data-q="How do you evaluate RAG retrieval quality and citations?">RAG evaluation</button>
+          </div>
+          <div class="actions">
+            <button class="btn green" id="askBtn" type="button">Run GraphRAG query</button>
+            <button class="btn" id="clearQuestionBtn" type="button">Clear</button>
+            <button class="btn" id="resetBtn" type="button">Restore samples</button>
+          </div>
+          <p class="status" id="askStatus" aria-live="polite"></p>
         </div>
-        <canvas id="graph" aria-label="Interactive knowledge graph"></canvas>
-        <div class="legend">
-          <span><i class="dot" style="background:#38bdf8"></i>Entity</span>
-          <span><i class="dot" style="background:#34d399"></i>Linked to question</span>
-          <span><i class="dot" style="background:#fbbf24"></i>Graph expansion</span>
-        </div>
-      </section>
-
-      <section class="card ask">
-        <h2 style="margin:0 0 8px;font-size:22px">Ask NexusGraph</h2>
-        <p style="color:var(--muted);line-height:1.6;margin-top:0">Try a multi-hop question across GraphRAG, agents, MCP, APIs and cloud deployment.</p>
-        <label for="question">Question</label>
-        <textarea id="question">How does GraphRAG use a Knowledge Graph and hybrid search to answer multi-hop questions?</textarea>
-        <div class="chips">
-          <button class="chip" data-q="How does GraphRAG use a Knowledge Graph and hybrid search to answer multi-hop questions?">GraphRAG retrieval</button>
-          <button class="chip" data-q="How can LangGraph and MCP build traceable multi-agent workflows?">Agents + MCP</button>
-          <button class="chip" data-q="How should a FastAPI AI service be deployed and monitored on AWS?">Production deployment</button>
-          <button class="chip" data-q="How do you evaluate RAG retrieval quality and citations?">RAG evaluation</button>
-        </div>
-        <div class="actions">
-          <button class="primary" id="askBtn">Run GraphRAG query →</button>
-          <button class="secondary" id="resetBtn">Reset corpus</button>
-        </div>
-        <div class="answer" aria-live="polite">
+        <div class="answer-box" aria-live="polite">
           <h3>Grounded answer</h3>
-          <p id="answer">Run a query to generate a cited answer.</p>
+          <p id="answer">Preparing the first answer…</p>
           <div class="meta" id="answerMeta"></div>
+          <div class="actions">
+            <button class="btn small" id="copyAnswerBtn" type="button">Copy answer</button>
+            <button class="btn small" id="downloadReportBtn" type="button">Download report</button>
+            <button class="btn small" id="openGraphBtn" type="button">See graph path</button>
+          </div>
         </div>
-      </section>
-    </main>
-
-    <section class="lower">
-      <div class="card">
-        <div class="card-head"><div><h2>Evidence</h2><p>Passages selected by lexical relevance plus graph evidence.</p></div></div>
-        <div class="list" id="evidence"></div>
       </div>
-      <div class="card">
-        <div class="card-head"><div><h2>Retrieval trace</h2><p>The exact path from question to grounded answer.</p></div></div>
-        <div class="list" id="trace"></div>
+      <div class="lower-grid">
+        <div class="card"><h3>Evidence</h3><p class="sub">The exact passages used to compose the answer.</p><div class="list" id="evidence"></div></div>
+        <div class="card"><h3>Retrieval trace</h3><p class="sub">No black box: every ranking decision is visible.</p><div class="list" id="trace"></div></div>
       </div>
     </section>
 
-    <section class="card ingest">
-      <div class="card-head">
-        <div><h2>Add your own document</h2><p>Paste text and NexusGraph will extract entities, connect them into the graph, and make the document searchable immediately in your browser.</p></div>
+    <section class="panel" id="panel-graph">
+      <div class="panel-head">
+        <div><h2>Graph explorer</h2><p>Tap or click any node. Drag to pan, use the buttons or mouse wheel to zoom, and inspect its strongest connections.</p></div>
+        <span class="badge">Interactive</span>
       </div>
-      <div class="ingest-grid">
-        <div>
+      <div class="graph-layout">
+        <div class="card graph-card">
+          <div class="graph-toolbar">
+            <select id="entitySelect" aria-label="Select an entity"></select>
+            <button class="btn small" id="zoomOutBtn" type="button" aria-label="Zoom out">−</button>
+            <button class="btn small" id="zoomInBtn" type="button" aria-label="Zoom in">+</button>
+            <button class="btn small" id="fitGraphBtn" type="button">Fit</button>
+            <button class="btn small" id="labelsBtn" type="button">Labels: on</button>
+          </div>
+          <canvas id="graph" aria-label="Interactive knowledge graph"></canvas>
+          <div class="legend">
+            <span><i class="dot" style="background:#2563eb"></i>Entity</span>
+            <span><i class="dot" style="background:#0ca678"></i>Linked to question</span>
+            <span><i class="dot" style="background:#f2b705"></i>Graph expansion</span>
+            <span><i class="dot" style="background:#e4572e"></i>Selected</span>
+          </div>
+        </div>
+        <aside class="card inspector">
+          <div class="eyebrow">Node inspector</div>
+          <h3 id="inspectorTitle">Select a node</h3>
+          <p class="sub" id="inspectorText">Choose a node to see where it appears and what it connects to.</p>
+          <div class="kv"><span>Document mentions</span><b id="inspectorMentions">—</b></div>
+          <div class="kv"><span>Direct connections</span><b id="inspectorConnections">—</b></div>
+          <div class="kv"><span>Strongest neighbour</span><b id="inspectorNeighbour">—</b></div>
+          <div class="actions">
+            <button class="btn green" id="askNodeBtn" type="button">Ask about this node</button>
+            <button class="btn" id="copyNodeBtn" type="button">Copy summary</button>
+          </div>
+          <h3 style="margin-top:24px">Top entities</h3>
+          <div class="node-list" id="nodeList"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-documents">
+      <div class="panel-head">
+        <div><h2>Document workspace</h2><p>Paste notes or upload a text/Markdown file. NexusGraph extracts entities, rebuilds relationships and makes the document searchable immediately.</p></div>
+        <span class="badge">Saved in this browser</span>
+      </div>
+      <div class="doc-grid">
+        <div class="card">
+          <h3>Add a document</h3>
+          <p class="sub">Use real notes, architecture decisions, research, or product specs.</p>
           <label for="docTitle">Document title</label>
-          <input id="docTitle" value="My AI System Notes" />
-          <div class="actions" style="margin-top:16px"><button class="primary" id="ingestBtn">Ingest document</button></div>
-          <p id="ingestStatus" style="color:var(--muted);line-height:1.6"></p>
+          <input id="docTitle" value="My AI System Notes">
+          <label for="docText" style="margin-top:16px">Document text</label>
+          <textarea id="docText">Redis caches FastAPI responses for Python services. Kubernetes restarts failed Docker containers, while PostgreSQL stores operational metadata and GitHub Actions runs regression tests before deployment.</textarea>
+          <div class="actions">
+            <button class="btn green" id="ingestBtn" type="button">Ingest and index</button>
+            <label class="btn" for="fileInput" style="margin:0">Upload .txt / .md</label>
+            <input id="fileInput" type="file" accept=".txt,.md,.markdown,text/plain,text/markdown">
+          </div>
+          <div class="file-row">
+            <button class="btn small" id="loadCloudPackBtn" type="button">Load cloud ops pack</button>
+            <button class="btn small" id="loadAgentPackBtn" type="button">Load agent systems pack</button>
+            <button class="btn small" id="exportCorpusBtn" type="button">Export corpus JSON</button>
+          </div>
+          <p class="status" id="ingestStatus" aria-live="polite"></p>
         </div>
         <div>
-          <label for="docText">Document text</label>
-          <textarea id="docText">Redis caches FastAPI responses for Python services. Kubernetes restarts failed Docker containers, while PostgreSQL stores operational metadata and GitHub Actions runs regression tests before deployment.</textarea>
+          <div class="card" style="margin-bottom:14px">
+            <h3>Indexed corpus</h3>
+            <p class="sub">Delete a document and the graph, answers and evaluation update immediately.</p>
+            <div class="actions" style="margin-top:0">
+              <button class="btn small" id="restoreDocsBtn" type="button">Restore sample corpus</button>
+              <button class="btn small danger" id="clearCustomBtn" type="button">Remove my documents</button>
+            </div>
+          </div>
+          <div id="documentList"></div>
         </div>
       </div>
     </section>
 
-    <section class="card architecture" id="architecture">
-      <h2>Architecture</h2>
-      <p style="color:var(--muted);line-height:1.65">The browser demo mirrors the Python retrieval contract. The repository also ships a typed FastAPI service for server-side ingestion and querying.</p>
-      <div class="flow">
-        <div>Documents<span>Chunk + validate</span></div>
-        <div>Entity linking<span>Anchor concepts</span></div>
-        <div>Graph expansion<span>Find connected evidence</span></div>
-        <div>Hybrid reranking<span>TF-IDF + graph score</span></div>
-        <div>Cited answer<span>Trace every claim</span></div>
+    <section class="panel" id="panel-agents">
+      <div class="panel-head">
+        <div><h2>Four-agent workflow</h2><p>Planner → Retriever → Verifier → Writer. The workflow uses the current question and shows each agent’s actual output.</p></div>
+        <span class="badge">Traceable</span>
       </div>
+      <div class="card">
+        <h3>Current task</h3>
+        <p class="sub" id="agentQuestion"></p>
+        <div class="actions" style="margin-top:0">
+          <button class="btn green" id="runAgentsBtn" type="button">Run agent workflow</button>
+          <button class="btn" id="copyAgentBtn" type="button">Copy agent output</button>
+          <button class="btn" id="editAgentQuestionBtn" type="button">Edit question</button>
+        </div>
+      </div>
+      <div class="agent-steps">
+        <div class="agent-step" id="agent-planner"><div class="agent-icon">1</div><b>Planner</b><p>Breaks the question into retrieval goals.</p></div>
+        <div class="agent-step" id="agent-retriever"><div class="agent-icon">2</div><b>Retriever</b><p>Links entities and expands through the graph.</p></div>
+        <div class="agent-step" id="agent-verifier"><div class="agent-icon">3</div><b>Verifier</b><p>Checks citations, coverage and unsupported claims.</p></div>
+        <div class="agent-step" id="agent-writer"><div class="agent-icon">4</div><b>Writer</b><p>Composes the final evidence-backed answer.</p></div>
+      </div>
+      <div class="output" id="agentOutput">Run the workflow to see each agent hand work to the next.</div>
     </section>
 
-    <footer>
-      <span>Designed and built by <b style="color:var(--text)">Nikhil Kumar Jha</b> · Software Engineer</span>
-      <a href="https://github.com/niikhiljha">github.com/niikhiljha</a>
-    </footer>
-  </div>
+    <section class="panel" id="panel-evaluate">
+      <div class="panel-head">
+        <div><h2>Retrieval evaluation</h2><p>Golden questions measure whether the right documents and entities are found before an answer is written.</p></div>
+        <span class="badge">Quality gate</span>
+      </div>
+      <div class="actions" style="margin:0 0 18px">
+        <button class="btn green" id="runEvalBtn" type="button">Run evaluation</button>
+        <button class="btn" id="downloadEvalBtn" type="button">Download results</button>
+      </div>
+      <div class="metrics">
+        <div class="metric"><b id="metricTitle">—</b><span>title recall</span><div class="bar"><i id="barTitle"></i></div></div>
+        <div class="metric"><b id="metricEntity">—</b><span>entity recall</span><div class="bar"><i id="barEntity"></i></div></div>
+        <div class="metric"><b id="metricCitation">—</b><span>citation coverage</span><div class="bar"><i id="barCitation"></i></div></div>
+        <div class="metric"><b id="metricLatency">—</b><span>mean latency</span><div class="bar"><i id="barLatency"></i></div></div>
+      </div>
+      <div id="evalResults"></div>
+    </section>
+  </main>
+
+  <section class="architecture">
+    <h2>Built like a product, not a poster</h2>
+    <p>The browser workspace mirrors the Python system in the repository: typed FastAPI endpoints, a deterministic GraphRAG engine, Planner–Retriever–Verifier–Writer agents, an MCP server, Docker, tests and CI.</p>
+    <div class="flow">
+      <div>Documents<span>Validate, chunk and persist</span></div>
+      <div>Entity linking<span>Anchor concepts to nodes</span></div>
+      <div>Graph expansion<span>Find connected evidence</span></div>
+      <div>Hybrid reranking<span>Lexical + graph evidence</span></div>
+      <div>Verification<span>Cite and evaluate every claim</span></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Designed and built by <b>Nikhil Kumar Jha</b> · Software Engineer</span>
+    <a href="https://github.com/niikhiljha" target="_blank" rel="noopener">github.com/niikhiljha</a>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const SAMPLE_DOCS = [
-  {title:"GraphRAG Architecture",text:"GraphRAG combines a Knowledge Graph with Retrieval-Augmented Generation. Documents are chunked, entities and relationships are extracted, and each passage is linked to graph nodes. During retrieval, GraphRAG can move from a question entity to neighbouring concepts before ranking evidence, which helps with multi-hop questions that plain Vector Search often misses."},
-  {title:"LangGraph Multi-Agent Workflows",text:"LangGraph models an LLM application as a stateful graph of nodes and conditional edges. A planner agent can route work to retrieval, tool-use, verification, and synthesis agents. Because state transitions are explicit, LangGraph workflows are easier to trace, retry, and evaluate than a single unstructured prompt."},
-  {title:"Model Context Protocol",text:"The Model Context Protocol, or MCP, gives AI applications a standard way to discover tools, resources, and prompts exposed by external servers. An MCP server can safely connect an agent to databases, internal APIs, files, or a Knowledge Graph while keeping permissions and tool schemas explicit."},
-  {title:"Production FastAPI Services",text:"FastAPI is a Python framework for typed, asynchronous APIs with automatic OpenAPI docs. In production, FastAPI services commonly sit behind a load balancer, cache hot data in Redis, persist state in PostgreSQL, and emit structured logs and metrics. Docker makes the same service reproducible across local development, CI, and cloud deployment."},
-  {title:"AWS Deployment Patterns",text:"AWS provides several deployment paths for AI services. Containers can run on Kubernetes through Amazon EKS, files can live in S3, relational data can use RDS, and graph data can be stored in Amazon Neptune. CloudWatch centralises logs and alarms so latency, errors, and cost can be monitored after release."},
-  {title:"Retrieval Evaluation",text:"A RAG system should be evaluated on retrieval recall, answer groundedness, citation accuracy, latency, and failure cases. Golden questions expose whether GraphRAG found the right evidence before the LLM wrote the answer. Regression tests in GitHub Actions prevent ranking changes from silently reducing quality."},
-  {title:"Hybrid Search",text:"Hybrid Search combines lexical methods such as BM25 or TF-IDF with Vector Search and graph expansion. Lexical retrieval is precise for names, codes, and exact phrases. Vector Search captures semantic similarity, while a Knowledge Graph contributes relationship-aware evidence that neither method can see alone."},
-  {title:"Data Pipelines for AI",text:"Reliable AI products need idempotent ingestion pipelines that can reprocess documents without duplicating chunks or graph edges. Snowflake can hold analytical source data, while PostgreSQL stores operational metadata. Validation, lineage, retries, and dead-letter handling turn a demo pipeline into a production system."}
+(function(){
+"use strict";
+var SAMPLE_DOCS=[
+ {title:"GraphRAG Architecture",text:"GraphRAG combines a Knowledge Graph with Retrieval-Augmented Generation. Documents are chunked, entities and relationships are extracted, and each passage is linked to graph nodes. During retrieval, GraphRAG can move from a question entity to neighbouring concepts before ranking evidence, which helps with multi-hop questions that plain Vector Search often misses."},
+ {title:"LangGraph Multi-Agent Workflows",text:"LangGraph models an LLM application as a stateful graph of nodes and conditional edges. A planner agent can route work to retrieval, tool-use, verification, and synthesis agents. Because state transitions are explicit, LangGraph workflows are easier to trace, retry, and evaluate than a single unstructured prompt."},
+ {title:"Model Context Protocol",text:"The Model Context Protocol, or MCP, gives AI applications a standard way to discover tools, resources, and prompts exposed by external servers. An MCP server can safely connect an agent to databases, internal APIs, files, or a Knowledge Graph while keeping permissions and tool schemas explicit."},
+ {title:"Production FastAPI Services",text:"FastAPI is a Python framework for typed, asynchronous APIs with automatic OpenAPI docs. In production, FastAPI services commonly sit behind a load balancer, cache hot data in Redis, persist state in PostgreSQL, and emit structured logs and metrics. Docker makes the same service reproducible across local development, CI, and cloud deployment."},
+ {title:"AWS Deployment Patterns",text:"AWS provides several deployment paths for AI services. Containers can run on Kubernetes through Amazon EKS, files can live in S3, relational data can use RDS, and graph data can be stored in Amazon Neptune. CloudWatch centralises logs and alarms so latency, errors, and cost can be monitored after release."},
+ {title:"Retrieval Evaluation",text:"A RAG system should be evaluated on retrieval recall, answer groundedness, citation accuracy, latency, and failure cases. Golden questions expose whether GraphRAG found the right evidence before the LLM wrote the answer. Regression tests in GitHub Actions prevent ranking changes from silently reducing quality."},
+ {title:"Hybrid Search",text:"Hybrid Search combines lexical methods such as BM25 or TF-IDF with Vector Search and graph expansion. Lexical retrieval is precise for names, codes, and exact phrases. Vector Search captures semantic similarity, while a Knowledge Graph contributes relationship-aware evidence that neither method can see alone."},
+ {title:"Data Pipelines for AI",text:"Reliable AI products need idempotent ingestion pipelines that can reprocess documents without duplicating chunks or graph edges. Snowflake can hold analytical source data, while PostgreSQL stores operational metadata. Validation, lineage, retries, and dead-letter handling turn a demo pipeline into a production system."}
 ];
-
-const KNOWN = {
-  "graphrag":"GraphRAG","graph rag":"GraphRAG","knowledge graph":"Knowledge Graph",
-  "retrieval-augmented generation":"Retrieval-Augmented Generation","rag":"RAG",
-  "vector search":"Vector Search","hybrid search":"Hybrid Search","tf-idf":"TF-IDF","bm25":"BM25",
-  "langgraph":"LangGraph","langchain":"LangChain","mcp":"MCP","model context protocol":"Model Context Protocol",
-  "fastapi":"FastAPI","python":"Python","redis":"Redis","postgresql":"PostgreSQL","docker":"Docker",
-  "aws":"AWS","amazon eks":"Amazon EKS","cloudwatch":"CloudWatch","kubernetes":"Kubernetes","amazon neptune":"Amazon Neptune","neptune":"Amazon Neptune",
-  "snowflake":"Snowflake","github actions":"GitHub Actions","llm":"LLM","spring boot":"Spring Boot"
+var PACKS={
+ cloud:[
+  {title:"Cloud Operations Runbook",text:"Kubernetes health checks restart unhealthy Docker containers before users see failures. CloudWatch alarms watch FastAPI latency, error rate and memory pressure on AWS. Redis protects PostgreSQL from repeated reads, while GitHub Actions blocks deployment when regression tests fail."},
+  {title:"Incident Response Notes",text:"A production incident starts with CloudWatch evidence, then moves to Kubernetes events and FastAPI structured logs. PostgreSQL connection saturation can look like an application failure, so dashboards separate database latency from API latency. Every mitigation is recorded with an owner and a rollback path."}
+ ],
+ agents:[
+  {title:"Agent Reliability Playbook",text:"LangGraph makes agent state transitions explicit, while MCP keeps tool schemas and permissions visible. A verifier agent checks citations before the writer agent composes an answer. Failed tool calls retry with bounded backoff and then fall back to graph evidence instead of inventing facts."},
+  {title:"MCP Tool Design",text:"An MCP server should expose small, typed tools with clear side effects. Read-only graph search can run automatically, while document ingestion needs validation and audit logs. Tool results return citations so LangGraph agents can verify every claim."}
+ ]
 };
-const STOP = new Set("a an and are as at be by for from how in into is it of on or that the their this to what when where which who why with does do can should would about between using used use than then there these those over".split(" "));
-let docs = structuredClone(SAMPLE_DOCS);
-let graph = {nodes:[],edges:[]};
-let highlighted = new Set(), expanded = new Set();
-let nodePositions = [];
-
-const $ = id => document.getElementById(id);
-const escapeHtml = value => value.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const tokenize = text => (text.toLowerCase().match(/[a-z][a-z0-9+#.-]{1,}/g) || []).map(t=>t.replace(/^[.-]+|[.-]+$/g,"")).filter(t=>t.length>1 && !STOP.has(t));
-
+var KNOWN={
+ "graphrag":"GraphRAG","graph rag":"GraphRAG","knowledge graph":"Knowledge Graph",
+ "retrieval-augmented generation":"Retrieval-Augmented Generation","rag":"RAG",
+ "vector search":"Vector Search","hybrid search":"Hybrid Search","tf-idf":"TF-IDF","bm25":"BM25",
+ "langgraph":"LangGraph","langchain":"LangChain","mcp":"MCP","model context protocol":"Model Context Protocol",
+ "fastapi":"FastAPI","python":"Python","redis":"Redis","postgresql":"PostgreSQL","docker":"Docker",
+ "aws":"AWS","amazon eks":"Amazon EKS","cloudwatch":"CloudWatch","kubernetes":"Kubernetes",
+ "amazon neptune":"Amazon Neptune","neptune":"Amazon Neptune","snowflake":"Snowflake",
+ "github actions":"GitHub Actions","llm":"LLM","spring boot":"Spring Boot","s3":"S3","rds":"RDS"
+};
+var STOP={};
+"a an and are as at be by for from how in into is it of on or that the their this to what when where which who why with does do can should would about between using used use than then there these those over".split(" ").forEach(function(w){STOP[w]=true;});
+var GOLDEN=[
+ {question:"How does GraphRAG use a Knowledge Graph for multi-hop retrieval?",titles:["GraphRAG Architecture","Hybrid Search"],entities:["GraphRAG","Knowledge Graph"]},
+ {question:"How can LangGraph and MCP build traceable agents?",titles:["LangGraph Multi-Agent Workflows","Model Context Protocol"],entities:["LangGraph","MCP"]},
+ {question:"How should FastAPI be deployed and monitored on AWS?",titles:["Production FastAPI Services","AWS Deployment Patterns"],entities:["FastAPI","AWS"]},
+ {question:"How do you evaluate RAG citations and retrieval quality?",titles:["Retrieval Evaluation","Hybrid Search"],entities:["RAG","GraphRAG"]}
+];
+function clone(value){return JSON.parse(JSON.stringify(value));}
+function $(id){return document.getElementById(id);}
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function tokenize(text){
+ var raw=String(text).toLowerCase().match(/[a-z][a-z0-9+#.-]{1,}/g)||[],out=[];
+ raw.forEach(function(t){t=t.replace(/^[.-]+|[.-]+$/g,"");if(t.length>1&&!STOP[t])out.push(t);});
+ return out;
+}
+function containsPhrase(lower,phrase){
+ var from=0,index;
+ while((index=lower.indexOf(phrase,from))!==-1){
+  var before=index===0?" ":lower.charAt(index-1),after=lower.charAt(index+phrase.length)||" ";
+  if(!/[a-z0-9]/.test(before)&&!/[a-z0-9]/.test(after))return true;
+  from=index+phrase.length;
+ }
+ return false;
+}
 function extractEntities(text){
-  const lower = text.toLowerCase(), found = [];
-  Object.keys(KNOWN).sort((a,b)=>b.length-a.length).forEach(key=>{
-    const pattern = new RegExp(`(?<![a-z0-9])${key.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}(?![a-z0-9])`,"i");
-    if(pattern.test(lower) && !found.includes(KNOWN[key])) found.push(KNOWN[key]);
-  });
-  const caps = text.match(/\b(?:[A-Z][a-zA-Z0-9+#.-]+)(?:\s+(?:[A-Z][a-zA-Z0-9+#.-]+|of|for|and)){0,3}\b/g) || [];
-  caps.forEach(raw=>{
-    const clean = raw.trim().replace(/^(?:A|An|The)\s+/,"");
-    if(clean.split(/\s+/).length > 1 && !clean.includes(".") && !/\sand\s/i.test(clean) && !found.includes(clean)) found.push(clean);
-  });
-  return found.slice(0,24);
+ var lower=String(text).toLowerCase(),found=[],keys=Object.keys(KNOWN).sort(function(a,b){return b.length-a.length;});
+ keys.forEach(function(key){if(containsPhrase(lower,key)&&found.indexOf(KNOWN[key])===-1)found.push(KNOWN[key]);});
+ var caps=String(text).match(/\b(?:[A-Z][a-zA-Z0-9+#.-]+)(?:\s+(?:[A-Z][a-zA-Z0-9+#.-]+|of|for|and)){0,3}\b/g)||[];
+ caps.forEach(function(raw){
+  var clean=raw.trim().replace(/^(?:A|An|The)\s+/,"");
+  if(clean.split(/\s+/).length>1&&clean.indexOf(".")===-1&&!/\sand\s/i.test(clean)&&found.indexOf(clean)===-1)found.push(clean);
+ });
+ return found.slice(0,24);
 }
-
+function sentences(text){
+ var parts=String(text).match(/[^.!?]+[.!?]+/g)||[String(text)];
+ return parts.map(function(s){return s.trim();}).filter(function(s){return s.length>=28;});
+}
+var docs=clone(SAMPLE_DOCS),customTitles={};
+try{
+ var saved=window.localStorage.getItem("nexusgraph-docs-v2");
+ if(saved){var parsed=JSON.parse(saved);if(parsed&&parsed.length)docs=parsed;}
+ var savedCustom=window.localStorage.getItem("nexusgraph-custom-v2");
+ if(savedCustom)customTitles=JSON.parse(savedCustom)||{};
+}catch(e){}
+var graph={nodes:[],edges:[]},highlighted={},expanded={},selectedNode="",nodePositions=[];
+var graphView={scale:1,x:0,y:0,labels:true,dragging:false,lastX:0,lastY:0,moved:false};
+var lastResult=null,lastEvaluation=null,agentRunning=false,toastTimer=null;
+function saveDocs(){
+ try{window.localStorage.setItem("nexusgraph-docs-v2",JSON.stringify(docs));window.localStorage.setItem("nexusgraph-custom-v2",JSON.stringify(customTitles));}catch(e){}
+}
+function toast(message){
+ var el=$("toast");el.textContent=message;el.classList.add("show");
+ window.clearTimeout(toastTimer);toastTimer=window.setTimeout(function(){el.classList.remove("show");},2600);
+}
+function setStatus(id,message,isError){
+ var el=$(id);el.textContent=message||"";el.className="status"+(isError?" error":"");
+}
 function rebuildGraph(){
-  const weights = new Map(), edgeMap = new Map();
-  docs.forEach(doc=>{
-    const knownValues = new Set(Object.values(KNOWN));
-    doc.entities = [...new Set([...extractEntities(doc.title).filter(e=>knownValues.has(e)),...extractEntities(doc.text)])];
-    doc.entities.forEach(entity=>weights.set(entity,(weights.get(entity)||0)+1));
-    const sorted = [...new Set(doc.entities)].sort();
-    for(let i=0;i<sorted.length;i++) for(let j=i+1;j<sorted.length;j++){
-      const key = `${sorted[i]}|||${sorted[j]}`;
-      edgeMap.set(key,(edgeMap.get(key)||0)+1);
-    }
-  });
-  graph.nodes = [...weights].map(([label,weight])=>({label,weight})).sort((a,b)=>b.weight-a.weight || a.label.localeCompare(b.label)).slice(0,34);
-  const allowed = new Set(graph.nodes.map(n=>n.label));
-  graph.edges = [...edgeMap].map(([key,weight])=>{const [source,target]=key.split("|||");return {source,target,weight}})
-    .filter(e=>allowed.has(e.source)&&allowed.has(e.target)).sort((a,b)=>b.weight-a.weight).slice(0,90);
-  $("statDocs").textContent = docs.length;
-  $("statEntities").textContent = graph.nodes.length;
-  $("statEdges").textContent = graph.edges.length;
-  drawGraph();
+ var weights={},edgeMap={},knownValues={};
+ Object.keys(KNOWN).forEach(function(k){knownValues[KNOWN[k]]=true;});
+ docs.forEach(function(doc){
+  var fromTitle=extractEntities(doc.title).filter(function(e){return knownValues[e];});
+  doc.entities=[];
+  fromTitle.concat(extractEntities(doc.text)).forEach(function(e){if(doc.entities.indexOf(e)===-1)doc.entities.push(e);});
+  doc.entities.forEach(function(e){weights[e]=(weights[e]||0)+1;});
+  var sorted=doc.entities.slice().sort();
+  for(var i=0;i<sorted.length;i++)for(var j=i+1;j<sorted.length;j++){
+   var key=sorted[i]+"|||"+sorted[j];edgeMap[key]=(edgeMap[key]||0)+1;
+  }
+ });
+ graph.nodes=Object.keys(weights).map(function(label){return {label:label,weight:weights[label]};})
+  .sort(function(a,b){return b.weight-a.weight||a.label.localeCompare(b.label);}).slice(0,36);
+ var allowed={};graph.nodes.forEach(function(n){allowed[n.label]=true;});
+ graph.edges=Object.keys(edgeMap).map(function(key){var p=key.split("|||");return {source:p[0],target:p[1],weight:edgeMap[key]};})
+  .filter(function(e){return allowed[e.source]&&allowed[e.target];})
+  .sort(function(a,b){return b.weight-a.weight;}).slice(0,100);
+ $("statDocs").textContent=docs.length;
+ $("statEntities").textContent=graph.nodes.length;
+ $("statEdges").textContent=graph.edges.length;
+ if(!selectedNode||!allowed[selectedNode])selectedNode=graph.nodes.length?graph.nodes[0].label:"";
+ renderEntityControls();renderDocuments();updateInspector();drawGraph();saveDocs();
 }
-
 function neighbors(entity){
-  const result = [];
-  graph.edges.forEach(edge=>{
-    if(edge.source===entity) result.push([edge.target,edge.weight]);
-    if(edge.target===entity) result.push([edge.source,edge.weight]);
-  });
-  return result.sort((a,b)=>b[1]-a[1]);
+ var out=[];
+ graph.edges.forEach(function(edge){
+  if(edge.source===entity)out.push([edge.target,edge.weight]);
+  if(edge.target===entity)out.push([edge.source,edge.weight]);
+ });
+ return out.sort(function(a,b){return b[1]-a[1];});
 }
-
-function runQuery(){
-  const started = performance.now();
-  const question = $("question").value.trim();
-  if(!question) return;
-  const terms = tokenize(question);
-  const linked = extractEntities(question).filter(entity=>graph.nodes.some(n=>n.label===entity));
-  highlighted = new Set(linked);
-  expanded = new Set();
-  linked.forEach(entity=>neighbors(entity).slice(0,8).forEach(([name])=>expanded.add(name)));
-
-  const scored = docs.map((doc,index)=>{
-    const counts = {};
-    tokenize(`${doc.title} ${doc.text}`).forEach(term=>counts[term]=(counts[term]||0)+1);
-    let score = terms.reduce((sum,term)=>sum+(counts[term]?1+Math.log(counts[term]):0),0);
-    doc.entities.forEach(entity=>{
-      if(highlighted.has(entity)) score += 2.4;
-      else if(expanded.has(entity)) score += .65;
-    });
-    return {doc,index,score};
-  }).sort((a,b)=>b.score-a.score || a.index-b.index).slice(0,4);
-
-  const querySet = new Set(terms), sentenceCandidates = [];
-  scored.forEach((item,rank)=>{
-    item.doc.text.split(/(?<=[.!?])\s+/).forEach(sentence=>{
-      if(sentence.length < 35) return;
-      const overlap = tokenize(sentence).filter(term=>querySet.has(term)).length;
-      sentenceCandidates.push({sentence,doc:item.doc,score:overlap*2-rank*.35});
-    });
+function queryGraph(question){
+ var started=window.performance&&performance.now?performance.now():Date.now();
+ var terms=tokenize(question),nodeLabels={};
+ graph.nodes.forEach(function(n){nodeLabels[n.label]=true;});
+ var linked=extractEntities(question).filter(function(e){return nodeLabels[e];});
+ highlighted={};expanded={};
+ linked.forEach(function(e){highlighted[e]=true;});
+ linked.forEach(function(entity){neighbors(entity).slice(0,8).forEach(function(pair){expanded[pair[0]]=true;});});
+ var scored=docs.map(function(doc,index){
+  var counts={};tokenize(doc.title+" "+doc.text).forEach(function(t){counts[t]=(counts[t]||0)+1;});
+  var score=0;terms.forEach(function(t){if(counts[t])score+=1+Math.log(counts[t]);});
+  doc.entities.forEach(function(e){if(highlighted[e])score+=2.4;else if(expanded[e])score+=0.65;});
+  return {doc:doc,index:index,score:score};
+ }).sort(function(a,b){return b.score-a.score||a.index-b.index;}).slice(0,4);
+ var querySet={};terms.forEach(function(t){querySet[t]=true;});
+ var candidates=[];
+ scored.forEach(function(item,rank){
+  sentences(item.doc.text).forEach(function(sentence){
+   var overlap=tokenize(sentence).filter(function(t){return querySet[t];}).length;
+   candidates.push({sentence:sentence,doc:item.doc,score:overlap*2-rank*0.35});
   });
-  sentenceCandidates.sort((a,b)=>b.score-a.score);
-  const chosen = [], seen = new Set();
-  for(const candidate of sentenceCandidates){
-    const key = candidate.sentence.toLowerCase().slice(0,90);
-    if(seen.has(key)) continue;
-    seen.add(key); chosen.push(candidate);
-    if(chosen.length===3) break;
-  }
-
-  const latency = Math.max(1,Math.round(performance.now()-started));
-  const confidence = Math.min(98,Math.round(58 + (scored[0]?.score || 0)*4));
-  $("statLatency").textContent = `${latency} ms`;
-  $("answer").innerHTML = chosen.map((item,i)=>`${escapeHtml(item.sentence)} <b>[${i+1}]</b>`).join(" ");
-  $("answerMeta").innerHTML = [
-    `<span class="tag">${confidence}% confidence</span>`,
-    `<span class="tag">${latency} ms</span>`,
-    ...linked.map(entity=>`<span class="tag">Linked · ${escapeHtml(entity)}</span>`)
-  ].join("");
-
-  $("evidence").innerHTML = scored.map((item,i)=>`
-    <article class="evidence">
-      <div class="evidence-top"><b>[${i+1}] ${escapeHtml(item.doc.title)}</b><span class="score">${item.score.toFixed(2)}</span></div>
-      <p>${escapeHtml(item.doc.text)}</p>
-      <div class="meta">${item.doc.entities.slice(0,6).map(e=>`<span class="tag">${escapeHtml(e)}</span>`).join("")}</div>
-    </article>`).join("");
-
-  const trace = [
-    ["Query understanding",`Extracted ${terms.length} retrieval terms from the question.`],
-    ["Entity linking",linked.length?`Linked ${linked.join(", ")} to graph nodes.`:"No known graph entity was linked."],
-    ["Graph expansion",expanded.size?`Expanded through ${[...expanded].slice(0,8).join(", ")}.`:"No graph neighbours were available."],
-    ["Hybrid reranking",`Ranked ${docs.length} documents with lexical relevance plus graph evidence.`],
-    ["Grounded composition",`Built the answer from ${chosen.length} cited passages only.`]
-  ];
-  $("trace").innerHTML = trace.map((step,i)=>`
-    <div class="trace-step"><div class="num">${i+1}</div><div><b>${step[0]}</b><p>${escapeHtml(step[1])}</p></div></div>`).join("");
-  drawGraph();
+ });
+ candidates.sort(function(a,b){return b.score-a.score;});
+ var chosen=[],seen={};
+ candidates.forEach(function(candidate){
+  var key=candidate.sentence.toLowerCase().slice(0,90);
+  if(!seen[key]&&chosen.length<3){seen[key]=true;chosen.push(candidate);}
+ });
+ var ended=window.performance&&performance.now?performance.now():Date.now();
+ var latency=Math.max(1,Math.round(ended-started));
+ var confidence=Math.min(98,Math.round(58+(scored.length?scored[0].score:0)*4));
+ return {question:question,terms:terms,linked:linked,expanded:Object.keys(expanded),scored:scored,chosen:chosen,latency:latency,confidence:confidence};
 }
-
+function runQuery(showToast){
+ var question=$("question").value.trim();
+ if(!question){setStatus("askStatus","Write a question first, Sir.",true);$("question").focus();return null;}
+ var result=queryGraph(question);lastResult=result;
+ $("statLatency").textContent=result.latency+" ms";
+ $("answer").innerHTML=result.chosen.length?result.chosen.map(function(item,i){return escapeHtml(item.sentence)+" <b>["+(i+1)+"]</b>";}).join(" "):"I could not find enough evidence in the current corpus. Add a relevant document and run the query again.";
+ var tags=['<span class="tag">'+result.confidence+'% confidence</span>','<span class="tag">'+result.latency+' ms</span>'];
+ result.linked.forEach(function(e){tags.push('<span class="tag">Linked · '+escapeHtml(e)+'</span>');});
+ if(!result.linked.length)tags.push('<span class="tag">Lexical retrieval</span>');
+ $("answerMeta").innerHTML=tags.join("");
+ $("evidence").innerHTML=result.scored.map(function(item,i){
+  return '<article class="evidence"><div class="evidence-top"><b>['+(i+1)+'] '+escapeHtml(item.doc.title)+'</b><span class="score">'+item.score.toFixed(2)+'</span></div><p>'+escapeHtml(item.doc.text)+'</p><div class="meta">'+item.doc.entities.slice(0,6).map(function(e){return '<span class="tag">'+escapeHtml(e)+'</span>';}).join("")+'</div></article>';
+ }).join("");
+ var trace=[
+  ["Query understanding","Extracted "+result.terms.length+" retrieval terms: "+result.terms.slice(0,10).join(", ")+"."],
+  ["Entity linking",result.linked.length?"Linked "+result.linked.join(", ")+" to graph nodes.":"No known entity matched, so lexical evidence led the ranking."],
+  ["Graph expansion",result.expanded.length?"Expanded through "+result.expanded.slice(0,8).join(", ")+".":"No graph neighbours were available."],
+  ["Hybrid reranking","Ranked "+docs.length+" documents using lexical relevance plus graph evidence."],
+  ["Grounded composition","Built the answer from "+result.chosen.length+" cited passage(s) only."]
+ ];
+ $("trace").innerHTML=trace.map(function(step,i){return '<div class="trace-step"><div class="num">'+(i+1)+'</div><div><b>'+step[0]+'</b><p>'+escapeHtml(step[1])+'</p></div></div>';}).join("");
+ $("agentQuestion").textContent=question;
+ setStatus("askStatus","Answer generated from "+result.scored.length+" evidence document(s).",false);
+ drawGraph();
+ if(showToast)toast("GraphRAG answer ready");
+ return result;
+}
+function renderEntityControls(){
+ var select=$("entitySelect");
+ select.innerHTML=graph.nodes.map(function(n){return '<option value="'+escapeHtml(n.label)+'">'+escapeHtml(n.label)+' ('+n.weight+')</option>';}).join("");
+ select.value=selectedNode;
+ $("nodeList").innerHTML=graph.nodes.slice(0,14).map(function(n){
+  return '<button type="button" class="node-btn'+(n.label===selectedNode?' active':'')+'" data-node="'+escapeHtml(n.label)+'">'+escapeHtml(n.label)+'</button>';
+ }).join("");
+ Array.prototype.forEach.call(document.querySelectorAll("[data-node]"),function(btn){
+  btn.addEventListener("click",function(){selectNode(btn.getAttribute("data-node"),true);});
+ });
+}
+function selectNode(label,announce){
+ selectedNode=label;$("entitySelect").value=label;renderEntityControls();updateInspector();drawGraph();
+ if(announce)toast("Selected "+label);
+}
+function updateInspector(){
+ if(!selectedNode)return;
+ var node=null;graph.nodes.forEach(function(n){if(n.label===selectedNode)node=n;});
+ var links=neighbors(selectedNode);
+ var appearing=docs.filter(function(d){return d.entities.indexOf(selectedNode)!==-1;}).map(function(d){return d.title;});
+ $("inspectorTitle").textContent=selectedNode;
+ $("inspectorText").textContent=appearing.length?"Appears in "+appearing.join(", ")+".":"No indexed document currently mentions this entity.";
+ $("inspectorMentions").textContent=node?node.weight:0;
+ $("inspectorConnections").textContent=links.length;
+ $("inspectorNeighbour").textContent=links.length?links[0][0]:"—";
+}
 function drawGraph(){
-  const canvas = $("graph"), rect = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
-  canvas.width = Math.max(320,rect.width)*dpr;
-  canvas.height = Math.max(320,rect.height)*dpr;
-  const ctx = canvas.getContext("2d");
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  const width = rect.width, height = rect.height, cx = width/2, cy = height/2;
-  ctx.clearRect(0,0,width,height);
-
-  const nodes = graph.nodes;
-  nodePositions = nodes.map((node,index)=>{
-    if(index===0) return {...node,x:cx,y:cy,r:24};
-    const ring = index < 9 ? .30 : index < 20 ? .42 : .48;
-    const angle = (index-1) * 2.399963 + .45;
-    return {...node,x:cx+Math.cos(angle)*width*ring,y:cy+Math.sin(angle)*height*ring*.88,r:Math.min(19,9+node.weight*2.2)};
-  });
-  const byLabel = new Map(nodePositions.map(n=>[n.label,n]));
-
-  graph.edges.forEach(edge=>{
-    const a=byLabel.get(edge.source), b=byLabel.get(edge.target);
-    if(!a||!b) return;
-    const active = highlighted.has(edge.source)||highlighted.has(edge.target);
-    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
-    ctx.strokeStyle = active ? "rgba(52,211,153,.62)" : "rgba(125,211,252,.16)";
-    ctx.lineWidth = active ? 2.2 : Math.min(2,.7+edge.weight*.35);
-    ctx.stroke();
-  });
-
-  nodePositions.forEach(node=>{
-    const isLinked=highlighted.has(node.label), isExpanded=expanded.has(node.label);
-    const gradient=ctx.createRadialGradient(node.x-node.r*.35,node.y-node.r*.35,2,node.x,node.y,node.r*1.5);
-    gradient.addColorStop(0,isLinked?"#a7f3d0":isExpanded?"#fde68a":"#bae6fd");
-    gradient.addColorStop(1,isLinked?"#059669":isExpanded?"#d97706":"#2563eb");
-    ctx.beginPath();ctx.arc(node.x,node.y,node.r,0,Math.PI*2);
-    ctx.fillStyle=gradient;ctx.shadowColor=isLinked?"rgba(52,211,153,.75)":"rgba(56,189,248,.45)";
-    ctx.shadowBlur=isLinked||isExpanded?24:12;ctx.fill();ctx.shadowBlur=0;
-    ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=1;ctx.stroke();
-
-    if(node.weight>=2 || isLinked || isExpanded || nodePositions.length<18){
-      ctx.font="700 11px Inter, system-ui, sans-serif";
-      ctx.textAlign="center";ctx.fillStyle="rgba(241,245,249,.94)";
-      const label=node.label.length>22?node.label.slice(0,21)+"…":node.label;
-      ctx.fillText(label,node.x,node.y+node.r+15);
-    }
-  });
+ var canvas=$("graph");if(!canvas)return;
+ var rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+ var width=Math.max(320,rect.width),height=Math.max(320,rect.height);
+ canvas.width=width*dpr;canvas.height=height*dpr;
+ var ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
+ var cx=width/2+graphView.x,cy=height/2+graphView.y;
+ nodePositions=graph.nodes.map(function(node,index){
+  var x,y,r;
+  if(index===0){x=cx;y=cy;r=25;}
+  else{
+   var ring=index<9?0.30:index<20?0.42:0.48;
+   var angle=(index-1)*2.399963+0.45;
+   x=cx+Math.cos(angle)*width*ring*graphView.scale;
+   y=cy+Math.sin(angle)*height*ring*0.88*graphView.scale;
+   r=Math.min(20,9+node.weight*2.2);
+  }
+  return {label:node.label,weight:node.weight,x:x,y:y,r:r*Math.sqrt(graphView.scale)};
+ });
+ var byLabel={};nodePositions.forEach(function(n){byLabel[n.label]=n;});
+ graph.edges.forEach(function(edge){
+  var a=byLabel[edge.source],b=byLabel[edge.target];if(!a||!b)return;
+  var active=highlighted[edge.source]||highlighted[edge.target]||edge.source===selectedNode||edge.target===selectedNode;
+  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+  ctx.strokeStyle=active?"rgba(8,127,91,.62)":"rgba(23,33,28,.14)";
+  ctx.lineWidth=active?2.2:Math.min(2,0.7+edge.weight*0.35);ctx.stroke();
+ });
+ nodePositions.forEach(function(node){
+  var isSelected=node.label===selectedNode,isLinked=!!highlighted[node.label],isExpanded=!!expanded[node.label];
+  var gradient=ctx.createRadialGradient(node.x-node.r*0.35,node.y-node.r*0.35,2,node.x,node.y,node.r*1.55);
+  gradient.addColorStop(0,isSelected?"#ffd8cc":isLinked?"#b9f2dc":isExpanded?"#ffe69a":"#c7dbff");
+  gradient.addColorStop(1,isSelected?"#e4572e":isLinked?"#087f5b":isExpanded?"#d97706":"#2563eb");
+  ctx.beginPath();ctx.arc(node.x,node.y,node.r,0,Math.PI*2);
+  ctx.fillStyle=gradient;ctx.shadowColor=isSelected?"rgba(228,87,46,.55)":"rgba(23,33,28,.28)";
+  ctx.shadowBlur=isSelected||isLinked?22:10;ctx.fill();ctx.shadowBlur=0;
+  ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=1.4;ctx.stroke();
+  if(graphView.labels&&(node.weight>=2||isSelected||isLinked||isExpanded||nodePositions.length<18)){
+   ctx.font="800 11px Inter, system-ui, sans-serif";ctx.textAlign="center";
+   var label=node.label.length>22?node.label.slice(0,21)+"…":node.label;
+   var w=ctx.measureText(label).width+12;
+   ctx.fillStyle="rgba(255,253,248,.88)";
+   ctx.beginPath();
+   if(ctx.roundRect)ctx.roundRect(node.x-w/2,node.y+node.r+5,w,19,9);else ctx.rect(node.x-w/2,node.y+node.r+5,w,19);
+   ctx.fill();ctx.fillStyle="#26332b";ctx.fillText(label,node.x,node.y+node.r+18);
+  }
+ });
 }
-
-$("graph").addEventListener("click",event=>{
-  const rect=event.currentTarget.getBoundingClientRect();
-  const x=event.clientX-rect.left,y=event.clientY-rect.top;
-  const node=nodePositions.find(n=>Math.hypot(n.x-x,n.y-y)<=Math.max(24,n.r+8));
-  if(node){
-    $("question").value=`What is ${node.label} connected to, and why does it matter?`;
-    runQuery();
+function renderDocuments(){
+ $("documentList").innerHTML=docs.map(function(doc,index){
+  return '<article class="doc-item"><div class="doc-top"><div><b>'+escapeHtml(doc.title)+'</b><div class="meta">'+doc.entities.slice(0,5).map(function(e){return '<span class="tag">'+escapeHtml(e)+'</span>';}).join("")+'</div></div><button type="button" class="btn small danger" data-delete-doc="'+index+'">Delete</button></div><p>'+escapeHtml(doc.text)+'</p></article>';
+ }).join("")||'<div class="card">No documents indexed. Restore the sample corpus or add your own.</div>';
+ Array.prototype.forEach.call(document.querySelectorAll("[data-delete-doc]"),function(btn){
+  btn.addEventListener("click",function(){
+   var index=Number(btn.getAttribute("data-delete-doc")),removed=docs.splice(index,1)[0];
+   if(removed)delete customTitles[removed.title];
+   rebuildGraph();runQuery(false);toast("Deleted "+(removed?removed.title:"document"));
+  });
+ });
+}
+function addDocument(title,text,source){
+ title=String(title||"").trim();text=String(text||"").trim();
+ if(!title||text.length<20){setStatus("ingestStatus","Add a title and at least 20 characters of text.",true);return false;}
+ var existing=-1;docs.forEach(function(d,i){if(d.title.toLowerCase()===title.toLowerCase())existing=i;});
+ if(existing>=0)docs[existing]={title:title,text:text};else docs.push({title:title,text:text});
+ customTitles[title]=true;rebuildGraph();
+ $("question").value="What does "+title+" say about its connected systems?";
+ runQuery(false);
+ setStatus("ingestStatus",(existing>=0?"Updated":"Ingested")+" “"+title+"”"+(source?" from "+source:"")+". Graph now has "+graph.nodes.length+" entities.",false);
+ toast("Document indexed: "+title);return true;
+}
+function download(filename,content,type){
+ var blob=new Blob([content],{type:type||"text/plain;charset=utf-8"});
+ var url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+ window.setTimeout(function(){URL.revokeObjectURL(url);},500);
+}
+function copyText(text,message){
+ function done(){toast(message||"Copied");}
+ function fallback(){
+  var area=document.createElement("textarea");area.value=text;area.style.position="fixed";area.style.opacity="0";
+  document.body.appendChild(area);area.select();
+  try{document.execCommand("copy");done();}catch(e){toast("Copy failed — select the text manually");}
+  area.remove();
+ }
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(fallback);
+ else fallback();
+}
+function answerPlainText(){
+ if(!lastResult)return $("answer").textContent;
+ return lastResult.chosen.map(function(item,i){return item.sentence+" ["+(i+1)+"]";}).join(" ");
+}
+function switchTab(name,scroll){
+ Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(tab){
+  tab.setAttribute("aria-selected",tab.getAttribute("data-tab")===name?"true":"false");
+ });
+ Array.prototype.forEach.call(document.querySelectorAll(".panel"),function(panel){
+  panel.classList.toggle("active",panel.id==="panel-"+name);
+ });
+ if(name==="graph")window.setTimeout(drawGraph,30);
+ if(scroll)$("workspace").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function restoreSamples(){
+ docs=clone(SAMPLE_DOCS);customTitles={};highlighted={};expanded={};selectedNode="";
+ rebuildGraph();runQuery(false);setStatus("ingestStatus","Sample corpus restored.",false);toast("Sample corpus restored");
+}
+function runEvaluation(showToast){
+ var rows=[],titleTotal=0,entityTotal=0,citationTotal=0,latencyTotal=0;
+ GOLDEN.forEach(function(golden){
+  var result=queryGraph(golden.question);
+  var foundTitles=result.scored.map(function(item){return item.doc.title;});
+  var foundEntities={};
+  result.scored.forEach(function(item){item.doc.entities.forEach(function(e){foundEntities[e]=true;});});
+  var titleHits=golden.titles.filter(function(t){return foundTitles.indexOf(t)!==-1;}).length;
+  var entityHits=golden.entities.filter(function(e){return foundEntities[e];}).length;
+  var titleRecall=titleHits/golden.titles.length,entityRecall=entityHits/golden.entities.length;
+  var citation=result.chosen.length?1:0;
+  titleTotal+=titleRecall;entityTotal+=entityRecall;citationTotal+=citation;latencyTotal+=result.latency;
+  rows.push({question:golden.question,found:foundTitles,titleRecall:titleRecall,entityRecall:entityRecall,citation:citation,latency:result.latency});
+ });
+ var n=GOLDEN.length;
+ lastEvaluation={title:titleTotal/n,entity:entityTotal/n,citation:citationTotal/n,latency:latencyTotal/n,rows:rows};
+ $("metricTitle").textContent=Math.round(lastEvaluation.title*100)+"%";
+ $("metricEntity").textContent=Math.round(lastEvaluation.entity*100)+"%";
+ $("metricCitation").textContent=Math.round(lastEvaluation.citation*100)+"%";
+ $("metricLatency").textContent=lastEvaluation.latency.toFixed(1)+" ms";
+ $("barTitle").style.width=(lastEvaluation.title*100)+"%";
+ $("barEntity").style.width=(lastEvaluation.entity*100)+"%";
+ $("barCitation").style.width=(lastEvaluation.citation*100)+"%";
+ $("barLatency").style.width=Math.min(100,Math.max(8,100-lastEvaluation.latency))+"%";
+ $("evalResults").innerHTML='<table class="table"><thead><tr><th>Golden question</th><th>Retrieved documents</th><th>Title recall</th><th>Entity recall</th><th>Latency</th></tr></thead><tbody>'+
+  rows.map(function(row){return '<tr><td>'+escapeHtml(row.question)+'</td><td>'+escapeHtml(row.found.join(", "))+'</td><td>'+Math.round(row.titleRecall*100)+'%</td><td>'+Math.round(row.entityRecall*100)+'%</td><td>'+row.latency+' ms</td></tr>';}).join("")+
+  '</tbody></table>';
+ runQuery(false);
+ if(showToast)toast("Evaluation complete");
+ return lastEvaluation;
+}
+function setAgentState(id,state){
+ var el=$(id);el.classList.remove("running","done");if(state)el.classList.add(state);
+}
+function runAgents(){
+ if(agentRunning)return;
+ var question=$("question").value.trim();
+ if(!question){toast("Write a question first");switchTab("ask",true);return;}
+ agentRunning=true;$("runAgentsBtn").disabled=true;$("runAgentsBtn").textContent="Agents working…";
+ ["agent-planner","agent-retriever","agent-verifier","agent-writer"].forEach(function(id){setAgentState(id,"");});
+ $("agentQuestion").textContent=question;
+ var result=queryGraph(question);lastResult=result;
+ var lines=[];
+ var steps=[
+  ["agent-planner","PLANNER","Goal: answer “"+question+"”\nPlan: link entities → expand graph → rank evidence → verify citations."],
+  ["agent-retriever","RETRIEVER","Linked entities: "+(result.linked.join(", ")||"none")+"\nGraph expansion: "+(result.expanded.slice(0,8).join(", ")||"none")+"\nTop evidence: "+result.scored.map(function(x){return x.doc.title;}).join(", ")],
+  ["agent-verifier","VERIFIER","Citation coverage: "+(result.chosen.length?"100%":"0%")+"\nConfidence: "+result.confidence+"%\nUnsupported claims: 0 — every answer sentence comes from retrieved evidence."],
+  ["agent-writer","WRITER",answerPlainText()]
+ ];
+ steps.forEach(function(step,index){
+  window.setTimeout(function(){
+   setAgentState(step[0],"running");
+   lines.push(step[1]+"\n"+step[2]);$("agentOutput").textContent=lines.join("\n\n");
+   window.setTimeout(function(){
+    setAgentState(step[0],"done");
+    if(index===steps.length-1){
+     agentRunning=false;$("runAgentsBtn").disabled=false;$("runAgentsBtn").textContent="Run agent workflow";
+     runQuery(false);toast("Agent workflow complete");
+    }
+   },420);
+  },index*650);
+ });
+}
+function bind(){
+ Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(tab){
+  tab.addEventListener("click",function(){switchTab(tab.getAttribute("data-tab"),false);});
+ });
+ Array.prototype.forEach.call(document.querySelectorAll("[data-q]"),function(btn){
+  btn.addEventListener("click",function(){
+   Array.prototype.forEach.call(document.querySelectorAll("[data-q]"),function(b){b.classList.remove("active");});
+   btn.classList.add("active");$("question").value=btn.getAttribute("data-q");runQuery(true);
+  });
+ });
+ $("askBtn").addEventListener("click",function(){runQuery(true);});
+ $("question").addEventListener("keydown",function(event){if((event.metaKey||event.ctrlKey)&&event.key==="Enter")runQuery(true);});
+ $("clearQuestionBtn").addEventListener("click",function(){$("question").value="";$("question").focus();setStatus("askStatus","Question cleared.",false);});
+ $("resetBtn").addEventListener("click",restoreSamples);
+ $("topResetBtn").addEventListener("click",function(){restoreSamples();switchTab("ask",true);});
+ $("heroAskBtn").addEventListener("click",function(){switchTab("ask",true);runQuery(true);});
+ $("heroDocsBtn").addEventListener("click",function(){switchTab("documents",true);window.setTimeout(function(){$("docTitle").focus();},350);});
+ $("copyAnswerBtn").addEventListener("click",function(){copyText(answerPlainText(),"Answer copied");});
+ $("downloadReportBtn").addEventListener("click",function(){
+  if(!lastResult)runQuery(false);
+  var report="# NexusGraph report\n\n## Question\n"+lastResult.question+"\n\n## Answer\n"+answerPlainText()+"\n\n## Evidence\n"+lastResult.scored.map(function(item,i){return (i+1)+". **"+item.doc.title+"** — "+item.doc.text;}).join("\n\n")+"\n";
+  download("nexusgraph-report.md",report,"text/markdown;charset=utf-8");toast("Report downloaded");
+ });
+ $("openGraphBtn").addEventListener("click",function(){switchTab("graph",true);});
+ $("entitySelect").addEventListener("change",function(){selectNode(this.value,true);});
+ $("zoomInBtn").addEventListener("click",function(){graphView.scale=Math.min(1.8,graphView.scale*1.18);drawGraph();});
+ $("zoomOutBtn").addEventListener("click",function(){graphView.scale=Math.max(.55,graphView.scale/1.18);drawGraph();});
+ $("fitGraphBtn").addEventListener("click",function(){graphView.scale=1;graphView.x=0;graphView.y=0;drawGraph();toast("Graph fitted");});
+ $("labelsBtn").addEventListener("click",function(){graphView.labels=!graphView.labels;this.textContent="Labels: "+(graphView.labels?"on":"off");drawGraph();});
+ $("askNodeBtn").addEventListener("click",function(){
+  $("question").value="What is "+selectedNode+" connected to, and why does it matter?";
+  switchTab("ask",true);runQuery(true);
+ });
+ $("copyNodeBtn").addEventListener("click",function(){
+  copyText(selectedNode+": "+$("inspectorText").textContent+" Connections: "+neighbors(selectedNode).slice(0,8).map(function(p){return p[0];}).join(", "),"Node summary copied");
+ });
+ var canvas=$("graph");
+ function pointerPos(event){var r=canvas.getBoundingClientRect();return {x:event.clientX-r.left,y:event.clientY-r.top};}
+ canvas.addEventListener("pointerdown",function(event){
+  var p=pointerPos(event);graphView.dragging=true;graphView.moved=false;graphView.lastX=p.x;graphView.lastY=p.y;
+  canvas.classList.add("dragging");if(canvas.setPointerCapture)canvas.setPointerCapture(event.pointerId);
+ });
+ canvas.addEventListener("pointermove",function(event){
+  if(!graphView.dragging)return;var p=pointerPos(event);
+  var dx=p.x-graphView.lastX,dy=p.y-graphView.lastY;
+  if(Math.abs(dx)+Math.abs(dy)>3)graphView.moved=true;
+  graphView.x+=dx;graphView.y+=dy;graphView.lastX=p.x;graphView.lastY=p.y;drawGraph();
+ });
+ canvas.addEventListener("pointerup",function(event){
+  var p=pointerPos(event);canvas.classList.remove("dragging");
+  if(!graphView.moved){
+   var node=null;
+   nodePositions.forEach(function(n){if(Math.hypot(n.x-p.x,n.y-p.y)<=Math.max(26,n.r+10))node=n;});
+   if(node)selectNode(node.label,true);
   }
-});
-document.querySelectorAll("[data-q]").forEach(button=>button.addEventListener("click",()=>{
-  $("question").value=button.dataset.q;runQuery();
-}));
-$("askBtn").addEventListener("click",runQuery);
-$("question").addEventListener("keydown",event=>{
-  if((event.metaKey||event.ctrlKey)&&event.key==="Enter") runQuery();
-});
-$("resetBtn").addEventListener("click",()=>{
-  docs=structuredClone(SAMPLE_DOCS);highlighted.clear();expanded.clear();
-  rebuildGraph();runQuery();$("ingestStatus").textContent="Sample corpus restored.";
-});
-$("ingestBtn").addEventListener("click",()=>{
-  const title=$("docTitle").value.trim(), text=$("docText").value.trim();
-  if(!title||text.length<20){
-    $("ingestStatus").textContent="Add a title and at least 20 characters of text.";
-    return;
-  }
-  docs.push({title,text});rebuildGraph();
-  $("ingestStatus").textContent=`Ingested “${title}”. The graph now has ${graph.nodes.length} visible entities.`;
-  $("question").value=`What does ${title} say about its connected systems?`;
-  runQuery();
-});
-window.addEventListener("resize",drawGraph);
-
-rebuildGraph();
-runQuery();
+  graphView.dragging=false;
+ });
+ canvas.addEventListener("pointercancel",function(){graphView.dragging=false;canvas.classList.remove("dragging");});
+ canvas.addEventListener("wheel",function(event){
+  event.preventDefault();graphView.scale=Math.max(.55,Math.min(1.8,graphView.scale*(event.deltaY<0?1.08:.92)));drawGraph();
+ },{passive:false});
+ $("ingestBtn").addEventListener("click",function(){addDocument($("docTitle").value,$("docText").value);});
+ $("fileInput").addEventListener("change",function(){
+  var file=this.files&&this.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+   var title=file.name.replace(/\.(txt|md|markdown)$/i,"").replace(/[-_]+/g," ");
+   $("docTitle").value=title;$("docText").value=String(reader.result||"");
+   addDocument(title,String(reader.result||""),file.name);
+  };
+  reader.onerror=function(){setStatus("ingestStatus","That file could not be read.",true);};
+  reader.readAsText(file);this.value="";
+ });
+ $("loadCloudPackBtn").addEventListener("click",function(){PACKS.cloud.forEach(function(d){addDocument(d.title,d.text,"cloud pack");});switchTab("documents",false);});
+ $("loadAgentPackBtn").addEventListener("click",function(){PACKS.agents.forEach(function(d){addDocument(d.title,d.text,"agent pack");});switchTab("documents",false);});
+ $("exportCorpusBtn").addEventListener("click",function(){
+  download("nexusgraph-corpus.json",JSON.stringify(docs.map(function(d){return {title:d.title,text:d.text,entities:d.entities};}),null,2),"application/json");
+  toast("Corpus exported");
+ });
+ $("restoreDocsBtn").addEventListener("click",restoreSamples);
+ $("clearCustomBtn").addEventListener("click",function(){
+  var before=docs.length;docs=docs.filter(function(d){return !customTitles[d.title];});customTitles={};
+  rebuildGraph();runQuery(false);toast(before===docs.length?"No custom documents to remove":"Custom documents removed");
+ });
+ $("runAgentsBtn").addEventListener("click",runAgents);
+ $("copyAgentBtn").addEventListener("click",function(){copyText($("agentOutput").textContent,"Agent output copied");});
+ $("editAgentQuestionBtn").addEventListener("click",function(){switchTab("ask",true);window.setTimeout(function(){$("question").focus();},300);});
+ $("runEvalBtn").addEventListener("click",function(){runEvaluation(true);});
+ $("downloadEvalBtn").addEventListener("click",function(){
+  if(!lastEvaluation)runEvaluation(false);
+  download("nexusgraph-evaluation.json",JSON.stringify(lastEvaluation,null,2),"application/json");toast("Evaluation downloaded");
+ });
+ window.addEventListener("resize",drawGraph);
+}
+try{
+ bind();rebuildGraph();runQuery(false);runEvaluation(false);
+}catch(error){
+ var answer=$("answer");if(answer)answer.textContent="The workspace hit a startup error. Please refresh once; your documents are saved in this browser.";
+ toast("Startup error — please refresh");
+ if(window.console)console.error(error);
+}
+})();
 </script>
 </body>
 </html>
