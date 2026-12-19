@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://niikhiljha.github.io/nexusgraph-ai/"><img alt="Live demo" src="https://img.shields.io/badge/Live-Demo-34d399?style=for-the-badge" /></a>
+  <a href="https://nexusgraph-ai.vercel.app/"><img alt="Live demo" src="https://img.shields.io/badge/Live-Demo-34d399?style=for-the-badge" /></a>
   <a href="https://github.com/niikhiljha/nexusgraph-ai/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/niikhiljha/nexusgraph-ai/actions/workflows/ci.yml/badge.svg" /></a>
   <img alt="Python" src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white" />
   <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-typed%20API-009688?style=flat-square&logo=fastapi&logoColor=white" />
@@ -21,7 +21,7 @@
 
 ## Live demo
 
-**[Open NexusGraph AI →](https://niikhiljha.github.io/nexusgraph-ai/)**
+**[Open NexusGraph AI →](https://nexusgraph-ai.vercel.app/)**
 
 The demo runs entirely in the browser with no API key. Ask a multi-hop question,
 click graph nodes, inspect the evidence, or paste your own document and watch it
