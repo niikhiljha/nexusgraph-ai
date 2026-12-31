@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Give it your documents, ask a question, and see exactly where the answer came from. Made by Nikhil Kumar Jha.">
-<title>NexusGraph — Ask your documents, see where the answer came from</title>
+<meta name="description" content="Ask your documents a question and see the exact lines behind the answer. Made by Nikhil Kumar Jha.">
+<title>NexusGraph: Ask your documents a question</title>
 <style>
 :root{
   --ink:#17211c;--muted:#66736b;--paper:#f6f1e7;--paper2:#fffaf0;--card:#fffdf8;
@@ -201,17 +201,17 @@ footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:
 
   <section class="hero">
     <div>
-      <div class="eyebrow">Try it right here — nothing to install</div>
-      <h1>Apne documents se poochho, sahi jawab pao — <em>aur dekho jawab kis line se aaya.</em></h1>
-      <p class="lead">You give it some documents. It reads them, links the names and ideas that belong together, and then answers your questions using only what those documents say. Every answer shows you the exact lines it came from, so you can check it yourself.</p>
-      <p class="plain-example"><b>Example:</b> Maan lo tumhare paas 50 pages ke notes hain aur ek baat dhundhni hai. Poora padhne ki zaroorat nahi — yahan sawaal poochho, ye sahi lines dhundh kar jawab dega aur source bhi dikha dega.</p>
-      <div class="actions"><button class="btn green" id="heroTryBtn" type="button" style="min-height:54px;font-size:16.5px;padding:14px 24px">▶ Ek click me try karo — example chalao</button></div>
+      <div class="eyebrow">Try it right here. Nothing to install.</div>
+      <h1>Ask your documents a question and see <em>the exact lines behind the answer.</em></h1>
+      <p class="lead">You give it some documents. It reads them and links the names and ideas that belong together. It then answers your questions using only what those documents say. Every answer shows you the exact lines it came from. You can check the answer yourself.</p>
+      <p class="plain-example"><b>Example:</b> Imagine you have 50 pages of notes and you need one fact. You do not need to read all of it. Ask the question here. It will find the right lines and show you where they came from.</p>
+      <div class="actions"><button class="btn green" id="heroTryBtn" type="button" style="min-height:54px;font-size:16.5px;padding:14px 24px">▶ Try it in one click</button></div>
     </div>
     <aside class="hero-panel">
       <h2>Try it in 10 seconds</h2>
-      <p>Some example documents are already loaded. Tap the button and watch it answer a question — or add your own notes and ask about those instead.</p>
+      <p>Some example documents are already loaded. Tap the button and watch it answer a question. You can also add your own notes and ask about those instead.</p>
       <div class="hero-actions">
-        <button class="btn" id="heroAskBtn" type="button">▶ Ek click me try karo</button>
+        <button class="btn" id="heroAskBtn" type="button">▶ Try it in one click</button>
         <button class="btn ghost" id="heroDocsBtn" type="button">Add my own notes</button>
       </div>
     </aside>
@@ -221,7 +221,7 @@ footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:
     <div class="stat"><b id="statDocs">0</b><span>documents loaded</span></div>
     <div class="stat"><b id="statEntities">0</b><span>names and ideas found</span></div>
     <div class="stat"><b id="statEdges">0</b><span>links between them</span></div>
-    <div class="stat"><b id="statLatency">—</b><span>time for the last answer</span></div>
+    <div class="stat"><b id="statLatency">-</b><span>time for the last answer</span></div>
   </section>
 
   <main class="workspace" id="workspace">
@@ -235,13 +235,13 @@ footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:
 
     <section class="panel active" id="panel-ask">
       <div class="panel-head">
-        <div><h2>Ask a question</h2><p>It looks through your documents, follows the links between ideas, and answers only from what it finds there.</p></div>
+        <div><h2>Ask a question</h2><p>It looks through your documents and follows the links between ideas. It answers only from what it finds there.</p></div>
         <span class="badge">Ready</span>
       </div>
       <div class="ask-grid">
         <div class="card">
           <h3>Your question</h3>
-          <p class="sub">Pick an example, or write your own. Then tap the green button.</p>
+          <p class="sub">Pick an example or write your own. Then tap the green button.</p>
           <label for="question">What do you want to know?</label>
           <textarea id="question">What is GraphRAG? How does a Knowledge Graph help it find answers in documents?</textarea>
           <div class="chips" id="questionChips">
@@ -259,8 +259,8 @@ footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:
         </div>
         <div class="answer-box" aria-live="polite">
           <h3>Answer</h3>
-          <p id="answer">One moment — getting your first answer ready…</p>
-          <p class="meaning" id="answerMeaning">Iska matlab hai: jawab sirf tumhare documents ki lines se banega, aur neeche wo lines dikhengi bhi — taaki tum khud check kar sako ki jawab sahi hai ya nahi.</p>
+          <p id="answer">One moment. Getting your first answer ready.</p>
+          <p class="meaning" id="answerMeaning"><b>What this means:</b> The answer will come only from lines in your documents. Those lines are shown below so you can check the answer yourself.</p>
           <div class="meta" id="answerMeta"></div>
           <div class="actions">
             <button class="btn small" id="copyAnswerBtn" type="button">Copy answer</button>
@@ -301,9 +301,9 @@ footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:
           <div class="eyebrow">What you tapped</div>
           <h3 id="inspectorTitle">Tap a dot</h3>
           <p class="sub" id="inspectorText">Tap any dot and I will tell you where it shows up and what it connects to.</p>
-          <div class="kv"><span>Shows up in</span><b id="inspectorMentions">—</b></div>
-          <div class="kv"><span>Directly linked to</span><b id="inspectorConnections">—</b></div>
-          <div class="kv"><span>Closest link</span><b id="inspectorNeighbour">—</b></div>
+          <div class="kv"><span>Shows up in</span><b id="inspectorMentions">-</b></div>
+          <div class="kv"><span>Directly linked to</span><b id="inspectorConnections">-</b></div>
+          <div class="kv"><span>Closest link</span><b id="inspectorNeighbour">-</b></div>
           <div class="actions">
             <button class="btn green" id="askNodeBtn" type="button">Ask about this</button>
             <button class="btn" id="copyNodeBtn" type="button">Copy this</button>
@@ -316,13 +316,13 @@ footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:
 
     <section class="panel" id="panel-documents">
       <div class="panel-head">
-        <div><h2>Your documents</h2><p>Paste your notes, or upload a text file. It reads them straight away, finds the names and ideas, and you can ask questions about them.</p></div>
+        <div><h2>Your documents</h2><p>Paste your notes or upload a text file. It reads them straight away and finds the names and ideas in them. You can then ask questions about them.</p></div>
         <span class="badge">Stays in your browser</span>
       </div>
       <div class="doc-grid">
         <div class="card">
           <h3>Add a document</h3>
-          <p class="sub">Your own notes work best. Try it — paste anything you have written.</p>
+          <p class="sub">Your own notes work best. Try it. Paste anything you have written.</p>
           <label for="docTitle">Give it a name</label>
           <input id="docTitle" value="My AI System Notes">
           <label for="docText" style="margin-top:16px">Paste the text</label>
@@ -355,7 +355,7 @@ footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:
 
     <section class="panel" id="panel-agents">
       <div class="panel-head">
-        <div><h2>How an answer gets made</h2><p>Four small helpers pass your question along: one makes a plan, one finds the right lines, one checks them, and one writes the answer. Watch each step happen.</p></div>
+        <div><h2>How an answer gets made</h2><p>Four small helpers pass your question along. One makes a plan. One finds the right lines. One checks them. One writes the answer. Watch each step happen.</p></div>
         <span class="badge">Every step shown</span>
       </div>
       <div class="card">
@@ -386,10 +386,10 @@ footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:
         <button class="btn" id="downloadEvalBtn" type="button">Download the scores</button>
       </div>
       <div class="metrics">
-        <div class="metric"><b id="metricTitle">—</b><span>right documents found</span><div class="bar"><i id="barTitle"></i></div></div>
-        <div class="metric"><b id="metricEntity">—</b><span>right names found</span><div class="bar"><i id="barEntity"></i></div></div>
-        <div class="metric"><b id="metricCitation">—</b><span>answers with a source</span><div class="bar"><i id="barCitation"></i></div></div>
-        <div class="metric"><b id="metricLatency">—</b><span>average time</span><div class="bar"><i id="barLatency"></i></div></div>
+        <div class="metric"><b id="metricTitle">-</b><span>right documents found</span><div class="bar"><i id="barTitle"></i></div></div>
+        <div class="metric"><b id="metricEntity">-</b><span>right names found</span><div class="bar"><i id="barEntity"></i></div></div>
+        <div class="metric"><b id="metricCitation">-</b><span>answers with a source</span><div class="bar"><i id="barCitation"></i></div></div>
+        <div class="metric"><b id="metricLatency">-</b><span>average time</span><div class="bar"><i id="barLatency"></i></div></div>
       </div>
       <div id="evalResults"></div>
     </section>
@@ -397,7 +397,7 @@ footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:
 
   <section class="architecture">
     <h2>How this was made</h2>
-    <p>What you are using here also exists as a Python service in the repo, with the same four steps, tests, and a way for other AI tools to call it. The short version:</p>
+    <p>What you are using here also exists as a Python service in the repo. It has the same four steps and its own tests. Other AI tools can call it too. The short version:</p>
     <div class="flow">
       <div>Your documents<span>Read and split into pieces</span></div>
       <div>Find the names<span>People, tools and ideas</span></div>
@@ -418,14 +418,14 @@ footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:
 (function(){
 "use strict";
 var SAMPLE_DOCS=[
- {title:"GraphRAG Architecture",text:"GraphRAG combines a Knowledge Graph with Retrieval-Augmented Generation. Documents are chunked, entities and relationships are extracted, and each passage is linked to graph nodes. During retrieval, GraphRAG can move from a question entity to neighbouring concepts before ranking evidence, which helps with multi-hop questions that plain Vector Search often misses."},
- {title:"LangGraph Multi-Agent Workflows",text:"LangGraph models an LLM application as a stateful graph of nodes and conditional edges. A planner agent can route work to retrieval, tool-use, verification, and synthesis agents. Because state transitions are explicit, LangGraph workflows are easier to trace, retry, and evaluate than a single unstructured prompt."},
- {title:"Model Context Protocol",text:"The Model Context Protocol, or MCP, gives AI applications a standard way to discover tools, resources, and prompts exposed by external servers. An MCP server can safely connect an agent to databases, internal APIs, files, or a Knowledge Graph while keeping permissions and tool schemas explicit."},
- {title:"Production FastAPI Services",text:"FastAPI is a Python framework for typed, asynchronous APIs with automatic OpenAPI docs. In production, FastAPI services commonly sit behind a load balancer, cache hot data in Redis, persist state in PostgreSQL, and emit structured logs and metrics. Docker makes the same service reproducible across local development, CI, and cloud deployment."},
- {title:"AWS Deployment Patterns",text:"AWS provides several deployment paths for AI services. Containers can run on Kubernetes through Amazon EKS, files can live in S3, relational data can use RDS, and graph data can be stored in Amazon Neptune. CloudWatch centralises logs and alarms so latency, errors, and cost can be monitored after release."},
- {title:"Retrieval Evaluation",text:"A RAG system should be evaluated on retrieval recall, answer groundedness, citation accuracy, latency, and failure cases. Golden questions expose whether GraphRAG found the right evidence before the LLM wrote the answer. Regression tests in GitHub Actions prevent ranking changes from silently reducing quality."},
- {title:"Hybrid Search",text:"Hybrid Search combines lexical methods such as BM25 or TF-IDF with Vector Search and graph expansion. Lexical retrieval is precise for names, codes, and exact phrases. Vector Search captures semantic similarity, while a Knowledge Graph contributes relationship-aware evidence that neither method can see alone."},
- {title:"Data Pipelines for AI",text:"Reliable AI products need idempotent ingestion pipelines that can reprocess documents without duplicating chunks or graph edges. Snowflake can hold analytical source data, while PostgreSQL stores operational metadata. Validation, lineage, retries, and dead-letter handling turn a demo pipeline into a production system."}
+ {title:"GraphRAG Architecture",text:"GraphRAG combines a Knowledge Graph with Retrieval-Augmented Generation. Documents are split into pieces. Names and links are pulled out of each piece. Each piece is then tied to the map. During retrieval, GraphRAG can move from a question entity to neighbouring concepts before ranking evidence, which helps with multi-hop questions that plain Vector Search often misses."},
+ {title:"LangGraph Multi-Agent Workflows",text:"LangGraph models an LLM application as a stateful graph of nodes and conditional edges. A planner can send work to a finder and then to a checker. A writer finishes the job. Each step is written down. That makes the whole flow easy to trace and test."},
+ {title:"Model Context Protocol",text:"The Model Context Protocol is called MCP for short. It gives AI apps one standard way to find tools on other servers. An MCP server can connect an agent to a database or a Knowledge Graph. Permissions stay clear at every step."},
+ {title:"Production FastAPI Services",text:"FastAPI is a Python framework for typed, asynchronous APIs with automatic OpenAPI docs. In production the service sits behind a load balancer. Redis caches the hot data. PostgreSQL stores the state. Logs and metrics show how it is doing. Docker keeps the setup the same on every machine."},
+ {title:"AWS Deployment Patterns",text:"AWS provides several deployment paths for AI services. Containers can run on Kubernetes through Amazon EKS. Files can live in S3. Relational data can use RDS. Graph data can sit in Amazon Neptune. CloudWatch holds the logs and alarms after release."},
+ {title:"Retrieval Evaluation",text:"A RAG system needs testing. Check whether it finds the right lines. Check whether the answer stays true to those lines. Check how fast it replies. Golden questions expose whether GraphRAG found the right evidence before the LLM wrote the answer. Regression tests in GitHub Actions prevent ranking changes from silently reducing quality."},
+ {title:"Hybrid Search",text:"Hybrid Search combines lexical methods such as BM25 or TF-IDF with Vector Search and graph expansion. Word matching is precise for names and exact phrases. Vector Search captures semantic similarity, while a Knowledge Graph contributes relationship-aware evidence that neither method can see alone."},
+ {title:"Data Pipelines for AI",text:"Reliable AI products need idempotent ingestion pipelines that can reprocess documents without duplicating chunks or graph edges. Snowflake can hold analytical source data, while PostgreSQL stores operational metadata. Checks and retries turn a demo pipeline into a production system."}
 ];
 var PACKS={
  cloud:[
@@ -574,11 +574,11 @@ function queryGraph(question){
 }
 function runQuery(showToast){
  var question=$("question").value.trim();
- if(!question){setStatus("askStatus","Write a question first — or tap an example.",true);$("question").focus();return null;}
+ if(!question){setStatus("askStatus","Write a question first or tap an example.",true);$("question").focus();return null;}
  var result=queryGraph(question);lastResult=result;
  $("statLatency").textContent=result.latency+" ms";
  $("answer").innerHTML=result.chosen.length?result.chosen.map(function(item,i){return escapeHtml(item.sentence)+" <b>["+(i+1)+"]</b>";}).join(" "):"I could not find anything about that in these documents. Add a document about it, then ask again.";
- $("answerMeaning").textContent=result.chosen.length?("Iska matlab hai: ye jawab upar wale documents ki "+result.chosen.length+" line(s) se bana hai — neeche \u201cWhere this came from\u201d me wo documents dikh rahe hain. Confidence "+result.confidence+"% hai, matlab jawab documents se kitna pakka milta hai."):"Iska matlab hai: tumhare documents me is sawaal ka jawab mila hi nahi — isliye ye kuch invent nahi kar raha. Us topic ka document add karke phir poochho.";
+ $("answerMeaning").innerHTML=result.chosen.length?("<b>What this means:</b> This answer came from "+result.chosen.length+" line(s) in your documents. The documents are listed under \u201cWhere this came from\u201d below. Confidence is "+result.confidence+"%. That is how well the answer matches your documents."):"<b>What this means:</b> Your documents do not answer this question. Nothing was made up. Add a document on this topic and ask again.";
  var tags=['<span class="tag">'+result.confidence+'% confidence</span>','<span class="tag">'+result.latency+' ms</span>'];
  result.linked.forEach(function(e){tags.push('<span class="tag">Found · '+escapeHtml(e)+'</span>');});
  if(!result.linked.length)tags.push('<span class="tag">Matched by words</span>');
@@ -591,11 +591,11 @@ function runQuery(showToast){
   ["Find the names in it",result.linked.length?"Found "+result.linked.join(", ")+" on the map.":"No known name in the question, so I went by matching words."],
   ["Follow the links",result.expanded.length?"Also checked what connects to it: "+result.expanded.slice(0,8).join(", ")+".":"Nothing else was linked to it."],
   ["Pick the best documents","Looked through "+docs.length+" document(s) and kept the closest matches."],
-  ["Write the answer","Used "+result.chosen.length+" line(s) from those documents, and nothing else."]
+  ["Write the answer","Used "+result.chosen.length+" line(s) from those documents and nothing else."]
  ];
  $("trace").innerHTML=trace.map(function(step,i){return '<div class="trace-step"><div class="num">'+(i+1)+'</div><div><b>'+step[0]+'</b><p>'+escapeHtml(step[1])+'</p></div></div>';}).join("");
  $("agentQuestion").textContent=question;
- setStatus("askStatus","Done. This answer came from "+result.scored.length+" document(s) — they are listed below.",false);
+ setStatus("askStatus","Done. This answer came from "+result.scored.length+" document(s). They are listed below.",false);
  drawGraph();
  if(showToast)toast("Your answer is ready");
  return result;
@@ -624,7 +624,7 @@ function updateInspector(){
  $("inspectorText").textContent=appearing.length?"Shows up in: "+appearing.join(", ")+".":"No document mentions this right now.";
  $("inspectorMentions").textContent=node?node.weight:0;
  $("inspectorConnections").textContent=links.length;
- $("inspectorNeighbour").textContent=links.length?links[0][0]:"—";
+ $("inspectorNeighbour").textContent=links.length?links[0][0]:"None";
 }
 function drawGraph(){
  var canvas=$("graph");if(!canvas)return;
@@ -676,7 +676,7 @@ function drawGraph(){
 function renderDocuments(){
  $("documentList").innerHTML=docs.map(function(doc,index){
   return '<article class="doc-item"><div class="doc-top"><div><b>'+escapeHtml(doc.title)+'</b><div class="meta">'+doc.entities.slice(0,5).map(function(e){return '<span class="tag">'+escapeHtml(e)+'</span>';}).join("")+'</div></div><button type="button" class="btn small danger" data-delete-doc="'+index+'">Delete</button></div><p>'+escapeHtml(doc.text)+'</p></article>';
- }).join("")||'<div class="card">No documents yet. Go back to the examples, or add your own above.</div>';
+ }).join("")||'<div class="card">No documents yet. Go back to the examples or add your own above.</div>';
  Array.prototype.forEach.call(document.querySelectorAll("[data-delete-doc]"),function(btn){
   btn.addEventListener("click",function(){
    var index=Number(btn.getAttribute("data-delete-doc")),removed=docs.splice(index,1)[0];
@@ -687,11 +687,11 @@ function renderDocuments(){
 }
 function addDocument(title,text,source){
  title=String(title||"").trim();text=String(text||"").trim();
- if(!title||text.length<20){setStatus("ingestStatus","Give it a name and paste a bit more text — at least a sentence or two.",true);return false;}
+ if(!title||text.length<20){setStatus("ingestStatus","Give it a name and paste a bit more text. A sentence or two is enough.",true);return false;}
  var existing=-1;docs.forEach(function(d,i){if(d.title.toLowerCase()===title.toLowerCase())existing=i;});
  if(existing>=0)docs[existing]={title:title,text:text};else docs.push({title:title,text:text});
  customTitles[title]=true;rebuildGraph();
- $("question").value="What does "+title+" say, and what does it connect to?";
+ $("question").value="What does "+title+" say? What does it connect to?";
  runQuery(false);
  setStatus("ingestStatus",(existing>=0?"Updated":"Added")+" “"+title+"”"+(source?" from "+source:"")+". The map now has "+graph.nodes.length+" names and ideas on it. Ask a question about it above.",false);
  toast("Added: "+title);return true;
@@ -707,7 +707,7 @@ function copyText(text,message){
  function fallback(){
   var area=document.createElement("textarea");area.value=text;area.style.position="fixed";area.style.opacity="0";
   document.body.appendChild(area);area.select();
-  try{document.execCommand("copy");done();}catch(e){toast("Copy did not work — select the text yourself");}
+  try{document.execCommand("copy");done();}catch(e){toast("Copy did not work. Select the text yourself.");}
   area.remove();
  }
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(fallback);
@@ -759,7 +759,7 @@ function runEvaluation(showToast){
   rows.map(function(row){return '<tr><td data-label="Question">'+escapeHtml(row.question)+'</td><td data-label="Found">'+escapeHtml(row.found.join(", "))+'</td><td data-label="Right docs">'+Math.round(row.titleRecall*100)+'%</td><td data-label="Right names">'+Math.round(row.entityRecall*100)+'%</td><td data-label="Time">'+row.latency+' ms</td></tr>';}).join("")+
   '</tbody></table>';
  runQuery(false);
- if(showToast)toast("Test done — scores below");
+ if(showToast)toast("Test done. Scores are below.");
  return lastEvaluation;
 }
 function setAgentState(id,state){
@@ -788,7 +788,7 @@ function runAgents(){
     setAgentState(step[0],"done");
     if(index===steps.length-1){
      agentRunning=false;$("runAgentsBtn").disabled=false;$("runAgentsBtn").textContent="Show me the steps";
-     runQuery(false);toast("Done — that is the whole process");
+     runQuery(false);toast("Done. That is the whole process.");
     }
    },420);
   },index*650);
@@ -806,7 +806,7 @@ function bind(){
  });
  $("askBtn").addEventListener("click",function(){runQuery(true);});
  $("question").addEventListener("keydown",function(event){if((event.metaKey||event.ctrlKey)&&event.key==="Enter")runQuery(true);});
- $("clearQuestionBtn").addEventListener("click",function(){$("question").value="";$("question").focus();setStatus("askStatus","Cleared. Write your own, or tap an example.",false);});
+ $("clearQuestionBtn").addEventListener("click",function(){$("question").value="";$("question").focus();setStatus("askStatus","Cleared. Write your own or tap an example.",false);});
  $("resetBtn").addEventListener("click",restoreSamples);
  $("topResetBtn").addEventListener("click",function(){restoreSamples();switchTab("ask",true);});
  $("heroAskBtn").addEventListener("click",function(){switchTab("ask",true);runQuery(true);});
@@ -815,7 +815,7 @@ function bind(){
  $("copyAnswerBtn").addEventListener("click",function(){copyText(answerPlainText(),"Answer copied");});
  $("downloadReportBtn").addEventListener("click",function(){
   if(!lastResult)runQuery(false);
-  var report="# NexusGraph report\n\n## Question\n"+lastResult.question+"\n\n## Answer\n"+answerPlainText()+"\n\n## Evidence\n"+lastResult.scored.map(function(item,i){return (i+1)+". **"+item.doc.title+"** — "+item.doc.text;}).join("\n\n")+"\n";
+  var report="# NexusGraph report\n\n## Question\n"+lastResult.question+"\n\n## Answer\n"+answerPlainText()+"\n\n## Evidence\n"+lastResult.scored.map(function(item,i){return (i+1)+". **"+item.doc.title+"**: "+item.doc.text;}).join("\n\n")+"\n";
   download("nexusgraph-report.md",report,"text/markdown;charset=utf-8");toast("Downloaded");
  });
  $("openGraphBtn").addEventListener("click",function(){switchTab("graph",true);});
@@ -825,7 +825,7 @@ function bind(){
  $("fitGraphBtn").addEventListener("click",function(){graphView.scale=1;graphView.x=0;graphView.y=0;drawGraph();toast("Showing the whole map");});
  $("labelsBtn").addEventListener("click",function(){graphView.labels=!graphView.labels;this.textContent="Labels: "+(graphView.labels?"on":"off");drawGraph();});
  $("askNodeBtn").addEventListener("click",function(){
-  $("question").value="What is "+selectedNode+" connected to, and why does it matter?";
+  $("question").value="What is "+selectedNode+" connected to? Why does it matter?";
   switchTab("ask",true);runQuery(true);
  });
  $("copyNodeBtn").addEventListener("click",function(){
@@ -892,8 +892,8 @@ function bind(){
 try{
  bind();rebuildGraph();runQuery(false);runEvaluation(false);
 }catch(error){
- var answer=$("answer");if(answer)answer.textContent="Something went wrong while loading. Refresh the page once — your documents are still saved in this browser.";
- toast("Something went wrong — please refresh");
+ var answer=$("answer");if(answer)answer.textContent="Something went wrong while loading. Refresh the page once. Your documents are still saved in this browser.";
+ toast("Something went wrong. Please refresh.");
  if(window.console)console.error(error);
 }
 })();

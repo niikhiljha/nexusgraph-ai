@@ -1,9 +1,9 @@
 """Deterministic GraphRAG engine.
 
-NexusGraph deliberately keeps the retrieval core dependency-light and fully
-inspectable: lexical TF-IDF finds candidate passages, entity linking anchors
-the question in a knowledge graph, graph expansion discovers connected
-evidence, and an extractive composer answers only from retrieved sentences.
+NexusGraph keeps the retrieval core light and fully inspectable. TF-IDF finds
+candidate passages. Entity linking anchors the question in a knowledge graph.
+Graph expansion discovers connected evidence. The answer is then built only
+from retrieved sentences.
 An LLM can be layered on top later without changing the retrieval contract.
 """
 

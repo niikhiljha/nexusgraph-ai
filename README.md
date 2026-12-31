@@ -1,82 +1,74 @@
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="NexusGraph AI — GraphRAG Intelligence Lab" width="100%" />
+  <img src="docs/assets/banner.svg" alt="NexusGraph: ask your documents" width="100%" />
 </p>
 
-<h1 align="center">NexusGraph AI</h1>
+<h1 align="center">NexusGraph</h1>
 
 <p align="center">
-  <b>Ask the graph. See the evidence.</b><br />
-  An inspectable GraphRAG system with entity linking, graph expansion, hybrid reranking,
-  cited answers, and a complete retrieval trace.
+  <b>Ask your documents a question and see the exact lines behind the answer.</b>
 </p>
 
-<p align="center">
-  <a href="https://nexusgraph-ai.vercel.app/"><img alt="Live demo" src="https://img.shields.io/badge/Live-Demo-34d399?style=for-the-badge" /></a>
-  <a href="https://github.com/niikhiljha/nexusgraph-ai/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/niikhiljha/nexusgraph-ai/actions/workflows/ci.yml/badge.svg" /></a>
-  <img alt="Python" src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white" />
-  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-typed%20API-009688?style=flat-square&logo=fastapi&logoColor=white" />
-  <img alt="Docker" src="https://img.shields.io/badge/Docker-ready-2496ED?style=flat-square&logo=docker&logoColor=white" />
-  <img alt="License" src="https://img.shields.io/badge/License-MIT-yellow?style=flat-square" />
-</p>
+**Live demo:** https://nexusgraph-ai.vercel.app/
 
-## Live demo
+Imagine you have 50 pages of notes and you need one fact. You do not need to
+read all of it. Ask the question here. It finds the right lines and shows you
+where they came from.
 
-**[Open NexusGraph AI →](https://nexusgraph-ai.vercel.app/)**
+No sign-up. Nothing to install. Some example documents are already loaded.
+Tap "Try it in one click" and watch it answer a question. You can also add
+your own notes and ask about those instead. Your documents stay in your
+browser.
 
-NexusGraph Studio is a complete browser workspace with no API key required:
-ask cited questions, explore and zoom the graph, ingest or upload documents,
-run the four-agent verification workflow, evaluate retrieval quality, and
-export answers, corpora and evaluation results. It is fully responsive and
-saves your workspace documents in the browser.
+## Why I made this
 
-## Why this project exists
+Most tools that chat with your documents hide how they found the answer. When
+the answer is wrong, you cannot tell what went wrong.
 
-Most RAG demos hide retrieval behind a chat box. When the answer is wrong, you
-cannot tell whether chunking, entity recognition, ranking, or generation failed.
+Here every step is shown in plain words:
 
-NexusGraph makes every stage observable:
+1. It reads your question and picks out the words that matter.
+2. It finds the names and ideas in your question.
+3. It follows their links to related ideas.
+4. It picks the documents that match best.
+5. It writes the answer from those lines only. Then it shows them to you.
 
-1. **Query understanding** extracts retrieval terms.
-2. **Entity linking** anchors the question to known graph nodes.
-3. **Graph expansion** discovers connected concepts and passages.
-4. **Hybrid reranking** combines TF-IDF relevance with graph evidence.
-5. **Grounded composition** answers only from selected sentences and cites them.
-6. **Retrieval trace** explains the full path from question to answer.
+## What is in it
 
-## Highlights
+For anyone:
 
-- Five-part product workspace: Ask, Graph Explorer, Documents, Agents and Evaluation
-- Interactive knowledge graph with node inspection, pan, zoom and label controls
-- Deterministic, dependency-light GraphRAG retrieval core
-- Document ingestion, text/Markdown upload, deletion, persistence and JSON export
-- Animated Planner → Retriever → Verifier → Writer workflow with real outputs
-- Golden-question evaluation dashboard with recall, citation and latency metrics
-- Typed FastAPI service with OpenAPI documentation
-- Health, graph, document, ingestion, query, and reset endpoints
-- Extractive answers with citations instead of unsupported generation
-- Confidence, latency, evidence scores, and step-by-step traces
-- Docker and Docker Compose deployment
-- GitHub Actions CI plus automatic GitHub Pages deployment
-- Pytest coverage for the engine and API
+- Ask a question. Get an answer with the source lines right under it.
+- A map of how the names and ideas in your documents connect. Tap any dot.
+- Add your own notes or a text file. Remove them when you are done.
+- Watch the four steps behind an answer. Plan first. Then find. Then check.
+  Then write.
+- A test page with four questions that have known right answers.
 
-## Architecture
+For developers:
+
+- The same thing as a Python service built with FastAPI. Docs sit at `/docs`.
+- Answers are taken from the documents. A model does not make them up.
+- No AI key is needed. The matching runs on plain code. Results stay the
+  same every time.
+- Docker setup is included. Tests cover the core and the API.
+
+## How it works
 
 ```mermaid
 flowchart LR
-    A[Documents] --> B[Chunking]
-    B --> C[Entity extraction]
-    C --> D[(Knowledge graph)]
-    B --> E[TF-IDF index]
-    Q[Question] --> F[Entity linking]
+    A[Documents] --> B[Split into pieces]
+    B --> C[Find names and ideas]
+    C --> D[(Map of links)]
+    B --> E[Word index]
+    Q[Question] --> F[Find names in the question]
     F --> D
-    D --> G[Graph expansion]
-    E --> H[Hybrid reranking]
+    D --> G[Follow the links]
+    E --> H[Rank the best lines]
     G --> H
-    H --> I[Cited answer]
-    H --> J[Retrieval trace]
+    H --> I[Answer with sources]
+    H --> J[Step by step trace]
 ```
 
-## Run the API locally
+## Run it on your own machine
 
 ```bash
 git clone https://github.com/niikhiljha/nexusgraph-ai.git
@@ -87,13 +79,13 @@ pip install -e ".[dev]"
 uvicorn app.main:app --reload
 ```
 
-Open:
+Open these in your browser:
 
-- Demo UI: <http://localhost:8000>
-- OpenAPI docs: <http://localhost:8000/docs>
-- Health: <http://localhost:8000/health>
+- Demo page: <http://localhost:8000>
+- API docs: <http://localhost:8000/docs>
+- Health check: <http://localhost:8000/health>
 
-### Query the API
+### Ask a question through the API
 
 ```bash
 curl -X POST http://localhost:8000/query \
@@ -101,7 +93,7 @@ curl -X POST http://localhost:8000/query \
   -d '{"question":"How does GraphRAG use a Knowledge Graph for multi-hop retrieval?","top_k":4}'
 ```
 
-### Run the multi-agent workflow
+### Watch the four steps
 
 ```bash
 curl -X POST http://localhost:8000/agent/query \
@@ -109,20 +101,20 @@ curl -X POST http://localhost:8000/agent/query \
   -d '{"question":"How can LangGraph and MCP build traceable agents?"}'
 ```
 
-### Evaluate retrieval quality
+### Run the test questions
 
 ```bash
 curl http://localhost:8000/evaluate
 ```
 
-### Run as an MCP server
+### Run it as an MCP server
 
 ```bash
 pip install -e ".[mcp]"
 python -m app.mcp_server
 ```
 
-### Ingest a document
+### Add a document
 
 ```bash
 curl -X POST http://localhost:8000/ingest \
@@ -151,54 +143,53 @@ pytest -q
 
 ```text
 nexusgraph-ai/
-├── app/
-│   ├── agents.py        # Planner → Retriever → Verifier → Writer workflow
-│   ├── engine.py        # Entity extraction, graph, retrieval, citations
-│   ├── evaluation.py    # Golden-question retrieval evaluation
-│   ├── main.py          # FastAPI application
-│   ├── mcp_server.py    # Optional MCP tools for agents
-│   └── sample_data.py   # Interconnected demo corpus
-├── docs/
-│   ├── index.html       # Live interactive GraphRAG lab
-│   └── assets/          # Project artwork
-├── tests/               # Engine and API tests
-├── .github/workflows/   # CI and GitHub Pages deployment
-├── Dockerfile
-├── docker-compose.yml
-└── render.yaml
+  app/
+    agents.py        The four steps behind an answer
+    engine.py        Name finding, the map and the matching
+    evaluation.py    Test questions with known right answers
+    main.py          FastAPI application
+    mcp_server.py    Optional MCP tools for agents
+    sample_data.py   Example documents
+  docs/
+    index.html       The live page. It runs fully in the browser.
+    assets/          Project artwork
+  tests/             Engine and API tests
+  Dockerfile
+  docker-compose.yml
+  render.yaml
 ```
 
-## Design decisions
+## Choices I made
 
-### Deterministic retrieval first
+### No AI model needed
 
-The core does not require an LLM or embedding provider. That makes behaviour
-reproducible, testable, and cheap to run. An LLM synthesis layer can be added
-behind the same evidence-and-citation contract.
+The matching runs on plain code. Same question. Same answer. Every time. It
+also costs nothing to run. A model could be added later to reword answers.
+The sources would stay the same.
 
-### Graph evidence, not graph decoration
+### The map is not decoration
 
-Entities are not only drawn on screen. Linked entities and their neighbours
-change candidate scores, so relationship structure directly affects retrieval.
+The links on the map change which documents get picked. If two ideas show up
+together often, a question about one also looks at the other.
 
-### Citations as a product feature
+### Sources first
 
-Every answer sentence is selected from retrieved evidence and paired with its
-source passage. The trace makes ranking failures debuggable.
+Every line of an answer comes from a document you can see. If the answer
+looks wrong, the steps under it show you where it went off track.
 
 ## Roadmap
 
-- [ ] Pluggable embedding retrieval alongside TF-IDF
-- [ ] Persistent graph storage with PostgreSQL / Amazon Neptune adapters
-- [x] Planner, retriever, verifier, and writer agent workflow
-- [x] MCP server exposing graph search as a tool
-- [x] Golden-question evaluation API
-- [ ] Visual evaluation dashboard
-- [ ] Streaming answer synthesis with citation validation
+- [ ] Add embedding search next to the word index
+- [ ] Save the map in PostgreSQL or Amazon Neptune
+- [x] Four step answer flow
+- [x] MCP server with graph search
+- [x] Test questions through the API
+- [ ] A page to watch scores over time
 
 ## Author
 
-**Nikhil Kumar Jha** — Software Engineer building backend, data, and GenAI systems.
+**Nikhil Kumar Jha**, a software engineer. I build backend systems and data
+systems. I also build AI products.
 
 - GitHub: [@niikhiljha](https://github.com/niikhiljha)
 - LinkedIn: [nikhil-jha-868379219](https://www.linkedin.com/in/nikhil-jha-868379219)

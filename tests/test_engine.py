@@ -10,7 +10,7 @@ def build_engine() -> NexusGraphEngine:
 
 
 def test_entity_extraction_finds_technical_entities() -> None:
-    entities = extract_entities("GraphRAG uses LangGraph, MCP, FastAPI, and AWS.")
+    entities = extract_entities("GraphRAG uses LangGraph, MCP, FastAPI and AWS.")
     assert {"graphrag", "langgraph", "mcp", "fastapi", "aws"}.issubset(entities)
 
 

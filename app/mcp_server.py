@@ -32,7 +32,7 @@ def build_server():
 
     @mcp.tool()
     def graph_stats() -> dict:
-        """Return document, chunk, entity, relationship, and query counts."""
+        """Return counts for documents, pieces, names, links and queries."""
         return engine.stats()
 
     @mcp.tool()

@@ -1,7 +1,8 @@
 """A small, explicit multi-agent workflow over the NexusGraph engine.
 
-The workflow mirrors the shape of a LangGraph application—planner, retriever,
-verifier, writer—while remaining deterministic and testable without an LLM.
+The workflow mirrors the shape of a LangGraph application. A planner runs
+first. A finder and a checker follow. A writer finishes. It stays
+deterministic and testable without an LLM.
 Each node returns inspectable state instead of hiding decisions in a prompt.
 """
 

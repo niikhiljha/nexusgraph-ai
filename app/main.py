@@ -16,7 +16,7 @@ from .sample_data import SAMPLE_DOCUMENTS
 
 app = FastAPI(
     title="NexusGraph AI",
-    description="Inspectable GraphRAG retrieval with entity linking, graph expansion, citations, and traces.",
+    description="Ask your documents a question and see the exact lines behind the answer.",
     version="1.0.0",
 )
 app.add_middleware(
